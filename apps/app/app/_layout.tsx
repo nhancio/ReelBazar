@@ -42,14 +42,15 @@ function useAuthRouting(hydrated: boolean) {
     const onAuthScreen = first === 'auth';
     const onOnboarding = first === 'onboarding';
     const onLegalScreen = first === 'legal';
+    const onPilotScreen = first === 'liquid-glass';
     const signedIn = Boolean(firebaseUser) || guestMode;
 
     if (!signedIn) {
-      if (!onAuthScreen && !onLegalScreen) router.replace('/auth');
+      if (!onAuthScreen && !onLegalScreen && !onPilotScreen) router.replace('/auth');
       return;
     }
     if (needsOnboarding) {
-      if (!onOnboarding) router.replace('/onboarding');
+      if (!onOnboarding && !onPilotScreen) router.replace('/onboarding');
       return;
     }
     if (onAuthScreen || onOnboarding) {
@@ -106,6 +107,7 @@ function RootNavigator({ hydrated }: { hydrated: boolean }) {
         <Stack.Screen name="reel/[reelId]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="profile/[userId]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="legal" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="liquid-glass" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="blocked" options={{ animation: 'slide_from_right' }} />
       </Stack>
     </>
