@@ -207,7 +207,6 @@ module.exports = {
       'expo-secure-store',
       'expo-status-bar',
       'expo-web-browser',
-      'react-native-webview',
     ],
 
     experiments: {
