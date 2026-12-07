@@ -67,3 +67,21 @@ export const conductorApi = {
 export const whatsappApi = {
   simulate: (phone: string, text: string) => api.post<{ reply: string }>('/whatsapp/simulate', { body: { phone, text } }),
 };
+
+export interface CreatorMatch {
+  id: string;
+  name: string | null;
+  username: string | null;
+  avatarUrl: string | null;
+  niches: string[];
+  score: number;
+}
+
+export const creatorsApi = {
+  discover: (params: { campaignId?: string; niche?: string } = {}) => {
+    const query: Record<string, string> = {};
+    if (params.campaignId) query.campaignId = params.campaignId;
+    if (params.niche) query.niche = params.niche;
+    return api.get<{ creators: CreatorMatch[] }>('/creators', { params: query });
+  },
+};

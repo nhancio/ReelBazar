@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { brandsApi, campaignsApi, dealsApi } from '@reelbazaar/api';
+import { brandsApi, campaignsApi, creatorsApi, dealsApi } from '@reelbazaar/api';
 import { Metric, StatusPill } from '@reelbazaar/ui';
 import { useRole } from '../../context/RoleContext';
 import ConductorPanel from '../../components/ConductorPanel';
 import ApprovalInbox from '../../components/ApprovalInbox';
 import type { Brand, Campaign, Deal } from '@reelbazaar/config';
+import type { CreatorMatch } from '@reelbazaar/api';
 
 export default function BrandHome() {
   const { theme } = useRole();
@@ -13,6 +14,8 @@ export default function BrandHome() {
   const [deals, setDeals] = useState<Deal[]>([]);
   const [form, setForm] = useState({ title: '', brief: '', budgetInr: 25000, type: 'activation' });
   const [creating, setCreating] = useState(false);
+  const [matches, setMatches] = useState<Record<string, CreatorMatch[]>>({});
+  const [matchBusy, setMatchBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -52,6 +55,28 @@ export default function BrandHome() {
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not update deal');
+    }
+  }
+
+  async function findCreators(campaignId: string) {
+    setMatchBusy(campaignId);
+    setError(null);
+    try {
+      const res = await creatorsApi.discover({ campaignId });
+      setMatches((m) => ({ ...m, [campaignId]: res.creators }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load creators');
+    } finally {
+      setMatchBusy(null);
+    }
+  }
+
+  async function invite(campaignId: string, creatorId: string) {
+    try {
+      await campaignsApi.invite(campaignId, creatorId);
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not invite creator');
     }
   }
 
@@ -170,14 +195,45 @@ export default function BrandHome() {
                         ₹{Number(c.budgetInr).toLocaleString('en-IN')} · {c.type.replace('_', ' ')} ·{' '}
                         {c.deliverables?.length ?? 0} deliverables
                       </p>
-                      {c.status === 'live' ? (
-                        <button
-                          onClick={() => void campaignsApi.update(c.id, { status: 'paused' }).then(load)}
-                          className="mt-3 rounded-full border px-3 py-1 text-xs font-semibold"
-                          style={{ borderColor: theme.border }}
-                        >
-                          Pause
-                        </button>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {c.status === 'live' ? (
+                          <>
+                            <button
+                              onClick={() => void findCreators(c.id)}
+                              disabled={matchBusy === c.id}
+                              className="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50"
+                              style={{ backgroundColor: theme.accent, color: theme.accentInk }}
+                            >
+                              {matchBusy === c.id ? 'Finding…' : 'Find creators'}
+                            </button>
+                            <button
+                              onClick={() => void campaignsApi.update(c.id, { status: 'paused' }).then(load)}
+                              className="rounded-full border px-3 py-1 text-xs font-semibold"
+                              style={{ borderColor: theme.border }}
+                            >
+                              Pause
+                            </button>
+                          </>
+                        ) : null}
+                      </div>
+                      {matches[c.id]?.length ? (
+                        <ul className="mt-3 space-y-2 border-t pt-3" style={{ borderColor: theme.border }}>
+                          {matches[c.id].map((creator) => (
+                            <li key={creator.id} className="flex items-center gap-3">
+                              <span className="min-w-0 flex-1 truncate text-xs">
+                                {creator.name || creator.username || creator.id.slice(0, 8)}
+                                <span className="ml-2 opacity-50">fit {creator.score}</span>
+                              </span>
+                              <button
+                                onClick={() => void invite(c.id, creator.id)}
+                                className="rounded-full border px-3 py-1 text-xs font-semibold"
+                                style={{ borderColor: theme.border }}
+                              >
+                                Invite
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
                       ) : null}
                     </li>
                   ))}

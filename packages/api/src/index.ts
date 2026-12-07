@@ -42,4 +42,6 @@ export {
   socialApi,
   conductorApi,
   whatsappApi,
+  creatorsApi,
 } from './superapp';
+export type { CreatorMatch } from './superapp';
