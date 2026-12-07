@@ -22,6 +22,8 @@ import { dealsRouter } from './routes/deals';
 import { ledgerRouter } from './routes/ledger';
 import { complianceRouter } from './routes/compliance';
 import { socialRouter } from './routes/social';
+import { conductorRouter } from './routes/conductor';
+import { whatsappRouter } from './routes/whatsapp';
 import { isProductionRuntime } from './orderLogic';
 
 initFirebaseAdmin();
@@ -234,6 +236,8 @@ apiRouter.use('/deals', dealsRouter);
 apiRouter.use('/ledger', ledgerRouter);
 apiRouter.use('/compliance', complianceRouter);
 apiRouter.use('/social', socialRouter);
+apiRouter.use('/conductor', conductorRouter);
+apiRouter.use('/whatsapp', whatsappRouter);
 
 apiRouter.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
