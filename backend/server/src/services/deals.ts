@@ -1,4 +1,6 @@
+import crypto from 'node:crypto';
 import type { DealStage } from '@reelbazaar/config';
+import { db } from '../utils/firebase';
 
 export const STAGE_ORDER: DealStage[] = [
   'invited',
@@ -23,10 +25,40 @@ const TRANSITIONS: Transition[] = [
   { from: 'negotiating', to: 'declined', actor: 'brand' },
   { from: 'accepted', to: 'in_progress', actor: 'influencer' },
   { from: 'in_progress', to: 'submitted', actor: 'influencer' },
+  { from: 'submitted', to: 'in_progress', actor: 'brand' },
   { from: 'submitted', to: 'approved', actor: 'brand' },
   { from: 'approved', to: 'paid', actor: 'brand' },
 ];
 
 export function canTransition(stage: DealStage, next: DealStage, actor: Actor): boolean {
   return TRANSITIONS.some((t) => t.from === stage && t.to === next && t.actor === actor);
+}
+
+/** Keeps the creator's earning ledger entry aligned with deal stage transitions across routes and Conductor. */
+export async function syncLedgerForDealStage(
+  dealId: string,
+  uid: string,
+  next: DealStage | undefined,
+  amountInr: number,
+): Promise<void> {
+  if (next !== 'submitted' && next !== 'approved' && next !== 'paid') return;
+
+  const targetState = next === 'submitted' ? 'pending' : next === 'approved' ? 'available' : 'paid';
+  const existing = await db().collection('ledger').where('dealId', '==', dealId).limit(1).get();
+  const now = new Date().toISOString();
+
+  if (existing.empty) {
+    await db().collection('ledger').doc(crypto.randomUUID()).set({
+      uid,
+      dealId,
+      type: 'earning',
+      amountInr,
+      state: targetState,
+      createdAt: now,
+    });
+    return;
+  }
+
+  if (next === 'submitted') return;
+  await existing.docs[0].ref.update({ state: targetState, amountInr, updatedAt: now });
 }

@@ -1,7 +1,7 @@
 import { db } from '../utils/firebase';
 import { normalizeRole } from '../middleware/auth';
 import { validateCampaignInput } from '../services/campaigns';
-import { canTransition } from '../services/deals';
+import { canTransition, syncLedgerForDealStage } from '../services/deals';
 import { requestPayout } from '../services/ledger';
 import { linkSocialAccount } from '../services/social';
 import { validateComplianceInput } from '../services/compliance';
@@ -227,12 +227,13 @@ export const tools: ToolDef[] = [
       const ref = db().collection('deals').doc(String(args.dealId));
       const doc = await ref.get();
       if (!doc.exists) throw new Error('Deal not found');
-      const deal = doc.data() as { influencerUid: string; brandId: string; stage: DealStage };
+      const deal = doc.data() as { influencerUid: string; brandId: string; stage: DealStage; amountInr: number };
       const brandIds = await myBrandIds(ctx.uid);
       const actor = deal.influencerUid === ctx.uid ? 'influencer' : brandIds.includes(deal.brandId) ? 'brand' : null;
       if (!actor) throw new Error('Not your deal');
       const next = String(args.stage) as DealStage;
       if (!canTransition(deal.stage, next, actor)) throw new Error(`Cannot move ${deal.stage} -> ${next} as ${actor}`);
+      await syncLedgerForDealStage(ref.id, deal.influencerUid, next, deal.amountInr);
       await ref.update({ stage: next, updatedAt: new Date().toISOString() });
       return { id: ref.id, stage: next };
     },

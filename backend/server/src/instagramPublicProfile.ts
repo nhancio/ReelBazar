@@ -32,12 +32,13 @@ function decodeEntities(s: string): string {
 }
 
 function metaContent(html: string, name: string): string | undefined {
+  const val = `(?:"([^"]*)"|'([^']*)')`;
   const re = new RegExp(
-    `<meta[^>]+(?:property|name)=["']${name}["'][^>]+content=["']([^"']*)["']|<meta[^>]+content=["']([^"']*)["'][^>]+(?:property|name)=["']${name}["']`,
+    `<meta[^>]+(?:property|name)=["']${name}["'][^>]+content=${val}|<meta[^>]+content=${val}[^>]+(?:property|name)=["']${name}["']`,
     'i',
   );
   const m = html.match(re);
-  const raw = m?.[1] ?? m?.[2];
+  const raw = m?.[1] ?? m?.[2] ?? m?.[3] ?? m?.[4];
   return raw ? decodeEntities(raw) : undefined;
 }
 
@@ -59,7 +60,8 @@ export function parsePublicProfileHtml(html: string, fallbackUsername: string): 
 
   const title = metaContent(html, 'og:title') || '';
   const nameMatch = title.match(/^(.+?)\s*\(/);
-  const bioMatch = desc.match(/on Instagram:\s*"([\s\S]*)"\s*$/i);
+  const plainDesc = metaContent(html, 'description') || '';
+  const bioMatch = desc.match(/on Instagram:\s*"([\s\S]*)"\s*$/i) || plainDesc.match(/on Instagram:\s*"([\s\S]*)"\s*$/i);
   const handleFromTitle = title.match(/@([A-Za-z0-9._]+)/)?.[1];
 
   return {

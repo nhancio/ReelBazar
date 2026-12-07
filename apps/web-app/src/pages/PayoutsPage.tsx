@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useRole } from '../context/RoleContext';
 import { Metric, StatusPill } from '@reelbazaar/ui';
 import { ledgerApi } from '@reelbazaar/api';
@@ -12,30 +11,30 @@ export function validatePayoutInput(
   amount: number,
   available: number,
   method: 'upi' | 'bank',
-  upiId: string
+  upiId: string,
 ): { ok: true } | { ok: false; errors: string[] } {
   const errors: string[] = [];
-  if (!Number.isFinite(amount) || amount < MIN_PAYOUT) {
-    errors.push(`Amount must be at least ₹${MIN_PAYOUT}`);
+  if (!Number.isInteger(amount) || amount < MIN_PAYOUT) {
+    errors.push(`Amount must be a whole rupee amount of at least ₹${MIN_PAYOUT}`);
   }
   if (amount > available) {
     errors.push(`Amount exceeds available balance of ₹${available}`);
   }
-  if (method === 'upi' && !upiId.trim()) {
-    errors.push('UPI ID is required for UPI payouts');
+  if (method === 'upi' && !/^[^@\s]+@[^@\s]+$/.test(upiId.trim())) {
+    errors.push('Enter a valid UPI ID (e.g. name@upi)');
   }
   return errors.length ? { ok: false, errors } : { ok: true };
 }
 
 export default function PayoutsPage() {
-  const { theme } = useRole();
-  const { user } = useAuth();
+  const { role, theme } = useRole();
   const navigate = useNavigate();
   const [balance, setBalance] = useState({ pending: 0, available: 0, paid: 0 });
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
   const [method, setMethod] = useState<'upi' | 'bank'>('upi');
   const [upiId, setUpiId] = useState('');
   const [amount, setAmount] = useState('');
+  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,14 +54,22 @@ export default function PayoutsPage() {
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (role === 'brand') {
+    return <Navigate to="/brand" replace />;
+  }
 
   const payouts = entries
     .filter((e) => e.type === 'payout')
-    .sort(
-      (a, b) =>
-        String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? ''))
-    );
+    .sort((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')));
+
+  function updateForm<T>(setter: (v: T) => void, value: T) {
+    setter(value);
+    setIdempotencyKey(crypto.randomUUID());
+  }
 
   async function requestPayout() {
     const amt = Number(amount);
@@ -75,10 +82,14 @@ export default function PayoutsPage() {
     setError(null);
     setSuccess(null);
     try {
-      await ledgerApi.requestPayout(amt, crypto.randomUUID());
+      await ledgerApi.requestPayout(amt, idempotencyKey, {
+        method,
+        ...(method === 'upi' ? { upiId: upiId.trim() } : {}),
+      });
       setSuccess('Payout request submitted');
       setAmount('');
       setUpiId('');
+      setIdempotencyKey(crypto.randomUUID());
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Payout request failed');
@@ -100,6 +111,12 @@ export default function PayoutsPage() {
       <div className="mx-auto max-w-3xl px-5 py-10">
         <div className="flex items-end justify-between gap-4 mb-6">
           <div>
+            <button
+              onClick={() => navigate('/influencer')}
+              className="mb-2 text-xs font-semibold opacity-70 hover:opacity-100"
+            >
+              ← Back to studio
+            </button>
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em]" style={{ color: theme.muted }}>
               Payouts
             </p>
@@ -134,13 +151,21 @@ export default function PayoutsPage() {
           <h2 className="text-lg mb-4" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
             Request payout
           </h2>
-          <form onSubmit={(e) => { e.preventDefault(); void requestPayout(); }} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] items-end">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void requestPayout();
+            }}
+            className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] items-end"
+          >
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold uppercase tracking-wide" style={{ color: theme.muted }}>Amount (₹)</label>
+              <label className="text-xs font-semibold uppercase tracking-wide" style={{ color: theme.muted }}>
+                Amount (₹)
+              </label>
               <input
                 type="number"
                 value={amount}
-                onChange={(e) => setAmount(e.target.value)}
+                onChange={(e) => updateForm(setAmount, e.target.value)}
                 min={MIN_PAYOUT}
                 step={1}
                 placeholder="e.g. 2000"
@@ -149,10 +174,12 @@ export default function PayoutsPage() {
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold uppercase tracking-wide" style={{ color: theme.muted }}>Method</label>
+              <label className="text-xs font-semibold uppercase tracking-wide" style={{ color: theme.muted }}>
+                Method
+              </label>
               <select
                 value={method}
-                onChange={(e) => setMethod(e.target.value as 'upi' | 'bank')}
+                onChange={(e) => updateForm(setMethod, e.target.value as 'upi' | 'bank')}
                 className="rounded-full border bg-transparent px-4 py-2 text-sm outline-none"
                 style={{ borderColor: theme.border, color: theme.ink }}
               >
@@ -162,10 +189,12 @@ export default function PayoutsPage() {
             </div>
             {method === 'upi' && (
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold uppercase tracking-wide" style={{ color: theme.muted }}>UPI ID</label>
+                <label className="text-xs font-semibold uppercase tracking-wide" style={{ color: theme.muted }}>
+                  UPI ID
+                </label>
                 <input
                   value={upiId}
-                  onChange={(e) => setUpiId(e.target.value)}
+                  onChange={(e) => updateForm(setUpiId, e.target.value)}
                   placeholder="you@upi"
                   className="rounded-full border bg-transparent px-4 py-2 text-sm outline-none"
                   style={{ borderColor: theme.border, color: theme.ink }}
@@ -193,13 +222,22 @@ export default function PayoutsPage() {
             Payout history
           </h2>
           {payouts.length === 0 ? (
-            <p className="text-sm" style={{ color: theme.muted }}>No payouts yet.</p>
+            <p className="text-sm" style={{ color: theme.muted }}>
+              No payouts yet.
+            </p>
           ) : (
             <ul className="space-y-2">
               {payouts.map((e) => (
-                <li key={e.id} className="flex items-center justify-between rounded-xl border px-4 py-3" style={{ borderColor: theme.border }}>
+                <li
+                  key={e.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3"
+                  style={{ borderColor: theme.border }}
+                >
                   <div>
-                    <p className="text-sm font-semibold">Payout request</p>
+                    <p className="text-sm font-semibold">
+                      Payout{e.method ? ` · ${e.method.toUpperCase()}` : ''}
+                      {e.upiId ? ` (${e.upiId})` : ''}
+                    </p>
                     <p className="text-xs" style={{ color: theme.muted }}>
                       {new Date(e.createdAt ?? '').toLocaleDateString()} · {e.razorpayRef || 'queued'}
                     </p>

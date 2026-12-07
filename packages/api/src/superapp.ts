@@ -28,8 +28,15 @@ export const dealsApi = {
 export const ledgerApi = {
   get: () =>
     api.get<{ entries: LedgerEntry[]; balance: { pending: number; available: number; paid: number }; currency: string }>('/ledger'),
-  requestPayout: (amountInr: number, idempotencyKey: string) =>
-    api.post('/ledger/payout-request', { body: { amountInr }, headers: { 'Idempotency-Key': idempotencyKey } }),
+  requestPayout: (
+    amountInr: number,
+    idempotencyKey: string,
+    details?: { method?: 'upi' | 'bank'; upiId?: string },
+  ) =>
+    api.post('/ledger/payout-request', {
+      body: { amountInr, ...(details?.method ? { method: details.method } : {}), ...(details?.upiId ? { upiId: details.upiId } : {}) },
+      headers: { 'Idempotency-Key': idempotencyKey },
+    }),
 };
 
 export const complianceApi = {

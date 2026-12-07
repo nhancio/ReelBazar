@@ -21,6 +21,7 @@ export default function InfluencerHome() {
   const [docs, setDocs] = useState<ComplianceDoc[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [handles, setHandles] = useState<Record<string, string>>({});
+  const [deliverableUrls, setDeliverableUrls] = useState<Record<string, string>>({});
   const [docForm, setDocForm] = useState<{ kind: string; title: string; fileUrl: string }>({ kind: 'tax_id', title: '', fileUrl: '' });
   const [error, setError] = useState<string | null>(null);
 
@@ -194,14 +195,14 @@ export default function InfluencerHome() {
                       {deal.stage === 'invited' ? (
                         <div className="mt-3 flex gap-2">
                           <button
-                            onClick={() => void dealsApi.update(deal.id, { stage: 'accepted' }).then(load)}
+                            onClick={() => void dealsApi.update(deal.id, { stage: 'accepted' }).then(load).catch((e: Error) => setError(e.message))}
                             className="rounded-full px-3.5 py-1.5 text-xs font-semibold"
                             style={{ backgroundColor: theme.accent, color: theme.accentInk }}
                           >
                             Accept
                           </button>
                           <button
-                            onClick={() => void dealsApi.update(deal.id, { stage: 'declined' }).then(load)}
+                            onClick={() => void dealsApi.update(deal.id, { stage: 'declined' }).then(load).catch((e: Error) => setError(e.message))}
                             className="rounded-full border px-3.5 py-1.5 text-xs font-semibold"
                             style={{ borderColor: theme.border }}
                           >
@@ -209,14 +210,51 @@ export default function InfluencerHome() {
                           </button>
                         </div>
                       ) : null}
-                      {deal.stage === 'in_progress' ? (
+                      {deal.stage === 'accepted' ? (
                         <button
-                          onClick={() => void dealsApi.submitDeliverable(deal.id, 'https://example.com/deliverable').then(load)}
+                          onClick={() => void dealsApi.update(deal.id, { stage: 'in_progress' }).then(load).catch((e: Error) => setError(e.message))}
                           className="mt-3 rounded-full px-3.5 py-1.5 text-xs font-semibold"
                           style={{ backgroundColor: theme.accent, color: theme.accentInk }}
                         >
-                          Submit deliverable
+                          Start work
                         </button>
+                      ) : null}
+                      {deal.stage === 'in_progress' ? (
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            const url = deliverableUrls[deal.id]?.trim();
+                            if (!url) {
+                              setError('Enter a deliverable link before submitting');
+                              return;
+                            }
+                            void dealsApi
+                              .submitDeliverable(deal.id, url)
+                              .then(() => {
+                                setDeliverableUrls((u) => ({ ...u, [deal.id]: '' }));
+                                return load();
+                              })
+                              .catch((err: Error) => setError(err.message));
+                          }}
+                          className="mt-3 flex flex-wrap gap-2"
+                        >
+                          <input
+                            type="url"
+                            value={deliverableUrls[deal.id] ?? ''}
+                            onChange={(e) => setDeliverableUrls((u) => ({ ...u, [deal.id]: e.target.value }))}
+                            placeholder="https://… link to reel or post"
+                            aria-label="Deliverable URL"
+                            className="min-w-0 flex-1 rounded-full border bg-transparent px-3 py-1.5 text-xs outline-none"
+                            style={{ borderColor: theme.border }}
+                          />
+                          <button
+                            type="submit"
+                            className="rounded-full px-3.5 py-1.5 text-xs font-semibold"
+                            style={{ backgroundColor: theme.accent, color: theme.accentInk }}
+                          >
+                            Submit deliverable
+                          </button>
+                        </form>
                       ) : null}
                     </li>
                   ))}

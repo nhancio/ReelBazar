@@ -372,6 +372,8 @@ export interface LedgerEntry {
   type: 'earning' | 'payout' | 'fee';
   amountInr: number;
   state: LedgerState;
+  method?: 'upi' | 'bank' | null;
+  upiId?: string | null;
   razorpayRef?: string | null;
   createdAt: string;
 }

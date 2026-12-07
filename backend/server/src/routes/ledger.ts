@@ -39,7 +39,10 @@ ledgerRouter.post('/payout-request', payoutRateLimit, authMiddleware, requireReg
     const idempotencyKey = typeof req.headers['idempotency-key'] === 'string' ? req.headers['idempotency-key'].slice(0, 100) : null;
 
     try {
-      const payout = await requestPayout(uid, amount, idempotencyKey);
+      const payout = await requestPayout(uid, amount, idempotencyKey, {
+        method: req.body?.method,
+        upiId: req.body?.upiId,
+      });
       res.status(payout.idempotent ? 200 : 201).json({ payout, message: 'Payout request submitted' });
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Unknown error';

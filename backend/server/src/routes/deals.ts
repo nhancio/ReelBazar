@@ -1,8 +1,7 @@
-import crypto from 'node:crypto';
 import { Router, Request, Response } from 'express';
 import { db } from '../utils/firebase';
 import { authMiddleware, requireRegistered } from '../middleware/auth';
-import { canTransition } from '../services/deals';
+import { canTransition, syncLedgerForDealStage } from '../services/deals';
 import type { DealStage } from '@reelbazaar/config';
 
 export const dealsRouter = Router();
@@ -77,7 +76,7 @@ dealsRouter.patch('/:id', authMiddleware, requireRegistered, async (req: Request
       return res.status(400).json({ message: 'Nothing to update' });
     }
 
-    await moveLedgerForStage(ref.id, deal.influencerUid, next, (updates.amountInr as number | undefined) ?? deal.amountInr);
+    await syncLedgerForDealStage(ref.id, deal.influencerUid, next, (updates.amountInr as number | undefined) ?? deal.amountInr);
     await ref.update(updates);
     const updated = await ref.get();
     res.json({ deal: { id: updated.id, ...updated.data() } });
@@ -92,7 +91,7 @@ dealsRouter.post('/:id/deliverable', authMiddleware, requireRegistered, async (r
     const ref = db().collection('deals').doc(req.params.id);
     const doc = await ref.get();
     if (!doc.exists) return res.status(404).json({ message: 'Deal not found' });
-    const deal = doc.data() as { influencerUid: string; stage: DealStage };
+    const deal = doc.data() as { influencerUid: string; stage: DealStage; amountInr: number };
     if (deal.influencerUid !== uid) return res.status(403).json({ message: 'Only the assigned influencer can submit' });
 
     const url = typeof req.body?.url === 'string' ? req.body.url.trim().slice(0, 500) : '';
@@ -101,32 +100,10 @@ dealsRouter.post('/:id/deliverable', authMiddleware, requireRegistered, async (r
       return res.status(409).json({ message: `Cannot submit from ${deal.stage}` });
     }
 
+    await syncLedgerForDealStage(ref.id, deal.influencerUid, 'submitted', deal.amountInr);
     await ref.update({ stage: 'submitted', deliverableUrl: url, updatedAt: new Date().toISOString() });
     res.json({ deal: { id: ref.id, ...(await ref.get()).data() } });
   } catch {
     res.status(500).json({ message: 'Internal server error' });
   }
 });
-
-async function moveLedgerForStage(dealId: string, uid: string, next: DealStage | undefined, amountInr: number) {
-  if (next !== 'submitted' && next !== 'approved' && next !== 'paid') return;
-
-  const existing = await db().collection('ledger').where('dealId', '==', dealId).limit(1).get();
-
-  if (next === 'submitted') {
-    if (!existing.empty) return;
-    await db().collection('ledger').doc(crypto.randomUUID()).set({
-      uid,
-      dealId,
-      type: 'earning',
-      amountInr,
-      state: 'pending',
-      createdAt: new Date().toISOString(),
-    });
-    return;
-  }
-
-  if (existing.empty) return;
-  const state = next === 'approved' ? 'available' : 'paid';
-  await existing.docs[0].ref.update({ state, updatedAt: new Date().toISOString() });
-}
