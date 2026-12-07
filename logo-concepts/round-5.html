@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rava — Person with Mic · Round 5</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{ --pink:#E94F8A; --p:#E94F8A; --ink:#1E1A1C; --grey:#8A8487; --line:#EEEAEC; }
+  .inv{ --p:#FFFFFF; background:var(--pink); }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);
+       font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  header,main{max-width:1180px;margin:0 auto;padding-left:32px;padding-right:32px}
+  header{padding-top:52px;padding-bottom:8px}
+  .eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--pink)}
+  h1{font-weight:600;font-size:36px;letter-spacing:-.01em;margin:8px 0 6px}
+  .sub{color:var(--grey);margin:0 0 18px;max-width:660px}
+  .swatch{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;
+          padding:6px 16px 6px 6px;font-size:13px;color:var(--grey)}
+  .swatch i{width:24px;height:24px;border-radius:50%;background:var(--pink)}
+  main{padding-bottom:80px}
+  h2.group{font-weight:600;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--grey);margin:34px 0 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:14px}
+  .card{border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px}
+  .stage{height:200px;display:grid;place-items:center;border-radius:14px;background:#fff}
+  .stage svg{width:150px;height:150px}
+  .cap{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .num{font-size:12px;color:var(--pink);font-variant-numeric:tabular-nums}
+  .cap b{font-weight:600;font-size:16px}
+  .cap .line{color:var(--grey);font-size:13px;width:100%;margin-top:-4px}
+  .row{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding-top:14px}
+  .tile{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;flex:none}
+  .tile svg{width:40px;height:40px}
+  .f32{width:32px;height:32px;flex:none}
+  .f16{width:16px;height:16px;flex:none}
+  .lock{display:flex;align-items:center;gap:9px;margin-left:auto}
+  .lock svg{width:28px;height:28px}
+  .lock span{font-family:Futura,"Avenir Next","Century Gothic",sans-serif;font-weight:500;font-size:16px;
+             letter-spacing:.3em;color:var(--pink)}
+  section{margin-top:54px}
+  h2{font-weight:600;font-size:24px;margin:0 0 6px}
+  .hint{color:var(--grey);font-size:13.5px;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line)}
+  th{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);font-weight:600}
+  td.n,th.n{text-align:center;width:96px}
+  tr:last-child td{border-bottom:0}
+  .tot{font-weight:600;color:var(--pink)}
+  tr.win td{background:#FDF2F6}
+  td.mk{width:52px;padding-top:6px;padding-bottom:6px} td.mk svg{width:30px;height:30px;display:block}
+  .pick{border:1px solid var(--line);border-radius:20px;padding:26px;margin-top:20px;
+        display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+  .pick .duo{display:flex;gap:12px}
+  .pick .duo .tile{width:110px;height:110px;border-radius:26px}
+  .pick .duo .tile svg{width:80px;height:80px}
+  .pick .duo .plain{border:1px solid var(--line)}
+  .pick h3{font-size:19px;font-weight:600;margin:0 0 8px}
+  .pick p{margin:0 0 8px;color:#4A4246;font-size:14px}
+  .pick p:last-child{margin:0}
+  @media (max-width:760px){.pick{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <!-- knockouts (black = cut away) -->
+  <mask id="podCut" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+    <rect width="120" height="120" fill="#fff"/>
+    <rect x="50" y="47" width="20" height="29" rx="10" fill="#000"/>
+    <path d="M60 76V104" stroke="#000" stroke-width="12"/>
+  </mask>
+  <mask id="avCut" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+    <rect width="120" height="120" fill="#fff"/>
+    <circle cx="60" cy="48" r="13" fill="#000"/>
+    <path d="M30 98A30 30 0 0 1 90 98V120H30Z" fill="#000"/>
+    <circle cx="79" cy="62" r="5.5" fill="#000"/>
+    <path d="M79 62L71 80" stroke="#000" stroke-width="4.5" stroke-linecap="round"/>
+  </mask>
+  <mask id="lensCut" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+    <rect width="120" height="120" fill="#fff"/><circle cx="86" cy="27" r="3" fill="#000"/>
+  </mask>
+  <mask id="camCut" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+    <rect width="120" height="120" fill="#fff"/><rect x="38" y="60" width="44" height="32" rx="9" fill="#000"/>
+  </mask>
+  <mask id="camLens" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+    <rect width="120" height="120" fill="#fff"/><circle cx="60" cy="76" r="7.5" fill="#000"/>
+  </mask>
+
+  <!-- 01 Host: handheld mic -->
+  <symbol id="h1" viewBox="0 0 120 120">
+    <g style="fill:var(--p)">
+      <circle cx="60" cy="39.5" r="15"/>
+      <path d="M26 95.5A34 34 0 0 1 94 95.5Z"/>
+      <circle cx="80" cy="56" r="7"/>
+    </g>
+    <path d="M80 56L70 76" style="fill:none;stroke:var(--p);stroke-width:5.5;stroke-linecap:round"/>
+  </symbol>
+
+  <!-- 02 Podcast: stand mic in front -->
+  <symbol id="h2" viewBox="0 0 120 120">
+    <g mask="url(#podCut)" style="fill:var(--p)">
+      <circle cx="60" cy="36" r="14"/>
+      <path d="M26 98A34 34 0 0 1 94 98Z"/>
+    </g>
+    <rect x="54" y="51" width="12" height="21" rx="6" style="fill:var(--p)"/>
+    <path d="M60 72V98" style="fill:none;stroke:var(--p);stroke-width:4;stroke-linecap:round"/>
+  </symbol>
+
+  <!-- 03 Avatar: person + mic cut out of a circle -->
+  <symbol id="h3" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="46" mask="url(#avCut)" style="fill:var(--p)"/>
+  </symbol>
+
+  <!-- 04 Line: monoline figure, solid mic -->
+  <symbol id="h4" viewBox="0 0 120 120">
+    <g style="fill:none;stroke:var(--p);stroke-width:6;stroke-linecap:round">
+      <circle cx="60" cy="38" r="14"/>
+      <path d="M28 96A32 32 0 0 1 92 96"/>
+      <path d="M82 58L76 68.3"/>
+    </g>
+    <circle cx="82" cy="58" r="6.5" style="fill:var(--p)"/>
+  </symbol>
+
+  <!-- 05 Reel: phone held up to shoot -->
+  <symbol id="h5" viewBox="0 0 120 120">
+    <g style="fill:var(--p)">
+      <circle cx="52" cy="42" r="14"/>
+      <path d="M20 98A32 32 0 0 1 84 98Z"/>
+      <rect x="80" y="20" width="20" height="34" rx="5" mask="url(#lensCut)"/>
+    </g>
+    <path d="M70 76L88 54" style="fill:none;stroke:var(--p);stroke-width:6;stroke-linecap:round"/>
+  </symbol>
+
+  <!-- 06 Camera: camera held at the chest -->
+  <symbol id="h6" viewBox="0 0 120 120">
+    <g style="fill:var(--p)">
+      <circle cx="60" cy="34" r="14"/>
+      <path d="M26 98A34 34 0 0 1 94 98Z" mask="url(#camCut)"/>
+      <g mask="url(#camLens)"><rect x="42" y="64" width="36" height="24" rx="6"/><rect x="50" y="59" width="10" height="6" rx="2"/></g>
+      <circle cx="60" cy="76" r="4"/>
+    </g>
+  </symbol>
+</defs>
+</svg>
+
+<header>
+  <div class="eyebrow">Round 5 · a person with a mic · one colour</div>
+  <h1>Rava — the creator mark</h1>
+  <p class="sub">A person holding a mic, kept to three or four simple shapes: head, shoulders, mic. Nothing more.
+     One pink on white, and each mark also works reversed in white on pink.</p>
+  <span class="swatch"><i></i>Rava Pink · #E94F8A</span>
+</header>
+
+<main>
+  <h2 class="group">With a mic</h2>
+  <div class="grid">
+    <article class="card">
+      <div class="stage"><svg><use href="#h1"/></svg></div>
+      <div class="cap"><span class="num">01</span><b>Host</b><span class="line">A person speaking into a handheld mic.</span></div>
+      <div class="row"><div class="tile inv"><svg><use href="#h1"/></svg></div><svg class="f32"><use href="#h1"/></svg><svg class="f16"><use href="#h1"/></svg><div class="lock"><svg><use href="#h1"/></svg><span>RAVA</span></div></div>
+    </article>
+    <article class="card">
+      <div class="stage"><svg><use href="#h2"/></svg></div>
+      <div class="cap"><span class="num">02</span><b>Podcast</b><span class="line">A person behind a stand mic.</span></div>
+      <div class="row"><div class="tile inv"><svg><use href="#h2"/></svg></div><svg class="f32"><use href="#h2"/></svg><svg class="f16"><use href="#h2"/></svg><div class="lock"><svg><use href="#h2"/></svg><span>RAVA</span></div></div>
+    </article>
+    <article class="card">
+      <div class="stage"><svg><use href="#h3"/></svg></div>
+      <div class="cap"><span class="num">03</span><b>Avatar</b><span class="line">A profile picture with a mic: the creator.</span></div>
+      <div class="row"><div class="tile inv"><svg><use href="#h3"/></svg></div><svg class="f32"><use href="#h3"/></svg><svg class="f16"><use href="#h3"/></svg><div class="lock"><svg><use href="#h3"/></svg><span>RAVA</span></div></div>
+    </article>
+    <article class="card">
+      <div class="stage"><svg><use href="#h4"/></svg></div>
+      <div class="cap"><span class="num">04</span><b>Line</b><span class="line">The same idea drawn in one thin line.</span></div>
+      <div class="row"><div class="tile inv"><svg><use href="#h4"/></svg></div><svg class="f32"><use href="#h4"/></svg><svg class="f16"><use href="#h4"/></svg><div class="lock"><svg><use href="#h4"/></svg><span>RAVA</span></div></div>
+    </article>
+  </div>
+
+  <h2 class="group">Shooting, for comparison</h2>
+  <div class="grid">
+    <article class="card">
+      <div class="stage"><svg><use href="#h5"/></svg></div>
+      <div class="cap"><span class="num">05</span><b>Reel</b><span class="line">A person holding up a phone to shoot.</span></div>
+      <div class="row"><div class="tile inv"><svg><use href="#h5"/></svg></div><svg class="f32"><use href="#h5"/></svg><svg class="f16"><use href="#h5"/></svg><div class="lock"><svg><use href="#h5"/></svg><span>RAVA</span></div></div>
+    </article>
+    <article class="card">
+      <div class="stage"><svg><use href="#h6"/></svg></div>
+      <div class="cap"><span class="num">06</span><b>Camera</b><span class="line">A person with a camera at the chest.</span></div>
+      <div class="row"><div class="tile inv"><svg><use href="#h6"/></svg></div><svg class="f32"><use href="#h6"/></svg><svg class="f16"><use href="#h6"/></svg><div class="lock"><svg><use href="#h6"/></svg><span>RAVA</span></div></div>
+    </article>
+  </div>
+
+  <section>
+    <h2>Scorecard</h2>
+    <p class="hint">1–5 per criterion. "Reads instantly" means you see a person with a mic or camera without being told.</p>
+    <table>
+      <tr><th></th><th>#</th><th>Mark</th><th class="n">Reads instantly</th><th class="n">Subtle</th><th class="n">Small sizes</th><th class="n">Distinctive</th><th class="n">Premium</th><th class="n">Total</th></tr>
+      <tr><td class="mk"><svg><use href="#h1"/></svg></td><td>01</td><td>Host</td><td class="n">5</td><td class="n">4</td><td class="n">4</td><td class="n">3</td><td class="n">4</td><td class="n tot">20</td></tr>
+      <tr><td class="mk"><svg><use href="#h2"/></svg></td><td>02</td><td>Podcast</td><td class="n">5</td><td class="n">4</td><td class="n">4</td><td class="n">4</td><td class="n">4</td><td class="n tot">21</td></tr>
+      <tr class="win"><td class="mk"><svg><use href="#h3"/></svg></td><td>03</td><td>Avatar</td><td class="n">5</td><td class="n">5</td><td class="n">5</td><td class="n">3</td><td class="n">4</td><td class="n tot">22</td></tr>
+      <tr><td class="mk"><svg><use href="#h4"/></svg></td><td>04</td><td>Line</td><td class="n">4</td><td class="n">5</td><td class="n">3</td><td class="n">3</td><td class="n">5</td><td class="n tot">20</td></tr>
+      <tr><td class="mk"><svg><use href="#h5"/></svg></td><td>05</td><td>Reel</td><td class="n">4</td><td class="n">4</td><td class="n">3</td><td class="n">4</td><td class="n">3</td><td class="n tot">18</td></tr>
+      <tr><td class="mk"><svg><use href="#h6"/></svg></td><td>06</td><td>Camera</td><td class="n">4</td><td class="n">3</td><td class="n">3</td><td class="n">3</td><td class="n">3</td><td class="n tot">16</td></tr>
+    </table>
+  </section>
+
+  <div class="pick">
+    <div class="duo">
+      <div class="tile plain"><svg><use href="#h3"/></svg></div>
+      <div class="tile inv"><svg><use href="#h3"/></svg></div>
+    </div>
+    <div>
+      <h3>Pick: 03 · Avatar</h3>
+      <p>It looks like a profile picture, which is how people meet creators, and the small mic quietly says "this
+        one has a voice". It's one solid circle, so it's already a finished app icon and stays clear at 16 px.</p>
+      <p>Runner-up: <b>02 · Podcast</b> if you want it a little more distinctive, or <b>01 · Host</b> for the
+        simplest open version without a circle.</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>
