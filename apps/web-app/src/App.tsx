@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
+import { RoleProvider, roleFromUser } from './context/RoleContext';
 import { APP_NAME } from '@reelbazaar/config';
 import { LoadingSpinner } from '@reelbazaar/ui';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -11,15 +12,21 @@ import ProfilePage from './pages/ProfilePage';
 import CollaborationsPage from './pages/CollaborationsPage';
 import SingleReelPage from './pages/SingleReelPage';
 import OnboardingPage from './pages/OnboardingPage';
+import OnboardingRolePage from './pages/OnboardingRolePage';
 import DiscoverPage from './pages/DiscoverPage';
 import BrandMatchesPage from './pages/BrandMatchesPage';
 import InfluencerSearchPage from './pages/InfluencerSearchPage';
 import BrandPerformancePage from './pages/BrandPerformancePage';
+import InfluencerHome from './spaces/influencer/InfluencerHome';
+import BrandHome from './spaces/brand/BrandHome';
 
 export default function App() {
   const { firebaseUser, loading, isRegistered, guestMode, user } = useAuth();
   const interests = user?.interests?.length ? user.interests : user?.productCategories || [];
   const needsOnboarding = Boolean(firebaseUser && !guestMode && user && (!user.username?.trim() || interests.length === 0));
+  const needsRoleOnboarding = Boolean(firebaseUser && !guestMode && user && !user.role && !user.persona);
+  const role = roleFromUser(user);
+  const home = needsOnboarding ? '/onboarding' : needsRoleOnboarding ? '/onboarding/role' : role === 'brand' ? '/brand' : '/influencer';
 
   if (loading) {
     return (
@@ -52,22 +59,34 @@ export default function App() {
   // Fully authenticated
   return (
     <ErrorBoundary>
-      <Routes>
-        <Route path="/onboarding" element={needsOnboarding ? <OnboardingPage /> : <Navigate to="/" replace />} />
-        <Route element={<Layout />}>
-          <Route path="/" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <HomePage />} />
-          <Route path="/reel/:reelId" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <SingleReelPage />} />
-          <Route path="/create" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <CreateReelPage />} />
-          <Route path="/profile" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <ProfilePage />} />
-          <Route path="/profile/:userId" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <ProfilePage />} />
-          <Route path="/discover" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <DiscoverPage />} />
-          <Route path="/collaborations" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <CollaborationsPage />} />
-          <Route path="/matches/brands" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <BrandMatchesPage />} />
-          <Route path="/matches/influencers" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <InfluencerSearchPage />} />
-          <Route path="/brand/performance" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <BrandPerformancePage />} />
-        </Route>
-        <Route path="*" element={<Navigate to={needsOnboarding ? '/onboarding' : '/'} replace />} />
-      </Routes>
+      <RoleProvider>
+        <Routes>
+          <Route path="/onboarding" element={needsOnboarding ? <OnboardingPage /> : <Navigate to={home} replace />} />
+          <Route path="/onboarding/role" element={<OnboardingRolePage />} />
+          <Route
+            path="/influencer"
+            element={needsRoleOnboarding ? <Navigate to="/onboarding/role" replace /> : role === 'influencer' ? <InfluencerHome /> : <Navigate to="/brand" replace />}
+          />
+          <Route
+            path="/brand"
+            element={needsRoleOnboarding ? <Navigate to="/onboarding/role" replace /> : role === 'brand' ? <BrandHome /> : <Navigate to="/influencer" replace />}
+          />
+          <Route element={<Layout />}>
+            <Route path="/" element={<Navigate to={home} replace />} />
+            <Route path="/reels" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <HomePage />} />
+            <Route path="/reel/:reelId" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <SingleReelPage />} />
+            <Route path="/create" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <CreateReelPage />} />
+            <Route path="/profile" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <ProfilePage />} />
+            <Route path="/profile/:userId" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <ProfilePage />} />
+            <Route path="/discover" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <DiscoverPage />} />
+            <Route path="/collaborations" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <CollaborationsPage />} />
+            <Route path="/matches/brands" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <BrandMatchesPage />} />
+            <Route path="/matches/influencers" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <InfluencerSearchPage />} />
+            <Route path="/brand/performance" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <BrandPerformancePage />} />
+          </Route>
+          <Route path="*" element={<Navigate to={home} replace />} />
+        </Routes>
+      </RoleProvider>
     </ErrorBoundary>
   );
 }

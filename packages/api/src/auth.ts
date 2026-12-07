@@ -16,6 +16,7 @@ interface RegisterPayload {
   interests?: string[];
   themePreference?: 'dark' | 'light';
   persona?: Persona;
+  role?: 'influencer' | 'brand';
 }
 
 export const authApi = {

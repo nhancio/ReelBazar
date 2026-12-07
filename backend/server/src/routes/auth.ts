@@ -119,7 +119,7 @@ authRouter.patch('/me', authMiddleware, async (req: Request, res: Response) => {
       return res.status(403).json({ message: 'User not registered' });
     }
 
-    const { name, username, email, phone, gender, dob, country, websiteLink, brandName, productCategories, interests, themePreference, avatarUrl, persona } = req.body;
+    const { name, username, email, phone, gender, dob, country, websiteLink, brandName, productCategories, interests, themePreference, avatarUrl, persona, role } = req.body;
 
     const updates: Record<string, unknown> = { updatedAt: new Date().toISOString() };
     if (name !== undefined) updates.name = normalizeString(name, { minLength: 2, maxLength: 80 });
@@ -138,6 +138,14 @@ authRouter.patch('/me', authMiddleware, async (req: Request, res: Response) => {
     if (persona !== undefined) {
       const validPersonas = ['Creator', 'Brand', 'User'];
       if (validPersonas.includes(persona)) updates.persona = persona;
+    }
+    if (role !== undefined) {
+      if (role === 'influencer' || role === 'brand') {
+        updates.role = role;
+        updates.persona = role === 'brand' ? 'Brand' : 'Creator';
+      } else {
+        return res.status(400).json({ message: 'role must be influencer or brand' });
+      }
     }
 
     console.log('[authRouter.patch:/me] updateProfile request', {

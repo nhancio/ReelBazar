@@ -94,6 +94,7 @@ export interface User {
   username?: string | null;
   userType?: UserType;
   persona?: Persona;
+  role?: 'influencer' | 'brand';
   phone?: string | null;
   gender?: Gender | null;
   dob?: string | null;

@@ -1,0 +1,269 @@
+import { useCallback, useEffect, useState } from 'react';
+import { complianceApi, dealsApi, ledgerApi, socialApi } from '@reelbazaar/api';
+import { Metric, StatusPill } from '@reelbazaar/ui';
+import { useRole } from '../../context/RoleContext';
+import { useAuth } from '../../context/AuthContext';
+import ConductorPanel from '../../components/ConductorPanel';
+import ApprovalInbox from '../../components/ApprovalInbox';
+import type { ComplianceDoc, Deal } from '@reelbazaar/config';
+
+const PLATFORMS = ['instagram', 'x', 'linkedin'] as const;
+
+export default function InfluencerHome() {
+  const { theme } = useRole();
+  const { user } = useAuth();
+  const [deals, setDeals] = useState<Deal[]>([]);
+  const [balance, setBalance] = useState({ pending: 0, available: 0, paid: 0 });
+  const [accounts, setAccounts] = useState<Array<Record<string, unknown>>>([]);
+  const [docs, setDocs] = useState<ComplianceDoc[]>([]);
+  const [handles, setHandles] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const [d, l, s, c] = await Promise.all([dealsApi.list(), ledgerApi.get(), socialApi.list(), complianceApi.list()]);
+      setDeals(d.deals);
+      setBalance(l.balance);
+      setAccounts(s.accounts);
+      setDocs(c.docs);
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load your workspace');
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function connect(platform: string) {
+    const handle = handles[platform]?.trim();
+    if (!handle) return;
+    try {
+      await socialApi.manual(platform, handle);
+      setHandles((h) => ({ ...h, [platform]: '' }));
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not connect account');
+    }
+  }
+
+  async function disconnect(platform: string) {
+    try {
+      await socialApi.disconnect(platform);
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not disconnect account');
+    }
+  }
+
+  async function addDisclosure() {
+    try {
+      await complianceApi.add({ kind: 'disclosure', title: `#ad disclosure ${new Date().toLocaleDateString()}` });
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not add document');
+    }
+  }
+
+  const activeDeals = deals.filter((d) => !['paid', 'declined'].includes(d.stage));
+
+  return (
+    <div className="min-h-[var(--app-h,100vh)] pb-28" style={{ backgroundColor: theme.bg, color: theme.ink }}>
+      <div className="mx-auto max-w-5xl px-5 py-10">
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em]" style={{ color: theme.muted }}>
+              Creator studio
+            </p>
+            <h1 className="mt-1 text-3xl leading-tight" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
+              Hey {user?.name?.split(' ')[0] || 'creator'}.
+            </h1>
+            <p className="mt-1 text-sm" style={{ color: theme.muted }}>
+              Deals, money and compliance, with Conductor keeping watch.
+            </p>
+          </div>
+          <button
+            onClick={() => void load()}
+            className="rounded-full border px-4 py-2 text-xs font-semibold"
+            style={{ borderColor: theme.border }}
+          >
+            Refresh
+          </button>
+        </header>
+
+        {error ? (
+          <p className="mt-4 rounded-2xl border border-[#C6524A]/40 bg-[#C6524A]/10 px-4 py-3 text-sm text-[#C6524A]">{error}</p>
+        ) : null}
+
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Metric label="Available" value={`₹${balance.available.toLocaleString('en-IN')}`} accent={theme.accent} />
+          <Metric label="Pending" value={`₹${balance.pending.toLocaleString('en-IN')}`} />
+          <Metric label="Paid out" value={`₹${balance.paid.toLocaleString('en-IN')}`} />
+          <Metric label="Active deals" value={activeDeals.length} />
+        </div>
+
+        <div className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+          <div className="space-y-6">
+            <section className="rounded-3xl border p-5" style={{ borderColor: theme.border }}>
+              <h2 className="text-lg" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
+                Connected accounts
+              </h2>
+              <ul className="mt-4 space-y-3">
+                {PLATFORMS.map((platform) => {
+                  const account = accounts.find((a) => a.platform === platform);
+                  return (
+                    <li key={platform} className="flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3" style={{ borderColor: theme.border }}>
+                      <span className="w-24 text-sm font-semibold capitalize">{platform}</span>
+                      {account ? (
+                        <>
+                          <span className="text-sm" style={{ color: theme.muted }}>
+                            @{String(account.handle)} · {Number(account.followers).toLocaleString('en-IN')} followers
+                          </span>
+                          <button
+                            onClick={() => void disconnect(platform)}
+                            className="ml-auto rounded-full border px-3 py-1 text-xs font-semibold"
+                            style={{ borderColor: theme.border }}
+                          >
+                            Disconnect
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <input
+                            value={handles[platform] ?? ''}
+                            onChange={(e) => setHandles((h) => ({ ...h, [platform]: e.target.value }))}
+                            placeholder="handle"
+                            aria-label={`${platform} handle`}
+                            className="min-w-0 flex-1 rounded-full border bg-transparent px-3 py-1.5 text-sm outline-none"
+                            style={{ borderColor: theme.border }}
+                          />
+                          <button
+                            onClick={() => void connect(platform)}
+                            className="rounded-full px-3.5 py-1.5 text-xs font-semibold"
+                            style={{ backgroundColor: theme.accent, color: theme.accentInk }}
+                          >
+                            Connect
+                          </button>
+                        </>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+
+            <section className="rounded-3xl border p-5" style={{ borderColor: theme.border }}>
+              <h2 className="text-lg" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
+                Deals
+              </h2>
+              {deals.length === 0 ? (
+                <p className="mt-3 text-sm" style={{ color: theme.muted }}>
+                  No deals yet. Conductor will surface matching campaigns as brands launch them.
+                </p>
+              ) : (
+                <ul className="mt-4 space-y-3">
+                  {deals.map((deal) => (
+                    <li key={deal.id} className="rounded-2xl border p-4" style={{ borderColor: theme.border }}>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <StatusPill status={deal.stage} />
+                        <span className="text-sm font-semibold">₹{Number(deal.amountInr).toLocaleString('en-IN')}</span>
+                      </div>
+                      <p className="mt-2 text-xs" style={{ color: theme.muted }}>
+                        Deadline: {deal.deadline ? new Date(deal.deadline).toLocaleDateString() : 'flexible'} ·{' '}
+                        {deal.deliverables?.length ?? 0} deliverables
+                      </p>
+                      {deal.stage === 'invited' ? (
+                        <div className="mt-3 flex gap-2">
+                          <button
+                            onClick={() => void dealsApi.update(deal.id, { stage: 'accepted' }).then(load)}
+                            className="rounded-full px-3.5 py-1.5 text-xs font-semibold"
+                            style={{ backgroundColor: theme.accent, color: theme.accentInk }}
+                          >
+                            Accept
+                          </button>
+                          <button
+                            onClick={() => void dealsApi.update(deal.id, { stage: 'declined' }).then(load)}
+                            className="rounded-full border px-3.5 py-1.5 text-xs font-semibold"
+                            style={{ borderColor: theme.border }}
+                          >
+                            Decline
+                          </button>
+                        </div>
+                      ) : null}
+                      {deal.stage === 'in_progress' ? (
+                        <button
+                          onClick={() => void dealsApi.submitDeliverable(deal.id, 'https://example.com/deliverable').then(load)}
+                          className="mt-3 rounded-full px-3.5 py-1.5 text-xs font-semibold"
+                          style={{ backgroundColor: theme.accent, color: theme.accentInk }}
+                        >
+                          Submit deliverable
+                        </button>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="rounded-3xl border p-5" style={{ borderColor: theme.border }}>
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
+                  Compliance vault
+                </h2>
+                <button
+                  onClick={() => void addDisclosure()}
+                  className="rounded-full border px-3 py-1 text-xs font-semibold"
+                  style={{ borderColor: theme.border }}
+                >
+                  + Disclosure
+                </button>
+              </div>
+              {docs.length === 0 ? (
+                <p className="mt-3 text-sm" style={{ color: theme.muted }}>
+                  No documents. Add tax IDs, contracts and #ad disclosures here.
+                </p>
+              ) : (
+                <ul className="mt-4 space-y-2">
+                  {docs.map((doc) => (
+                    <li key={doc.id} className="flex items-center justify-between rounded-2xl border px-4 py-2.5" style={{ borderColor: theme.border }}>
+                      <span className="text-sm">{doc.title}</span>
+                      <StatusPill status={doc.status} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+
+          <div className="space-y-6">
+            <ApprovalInbox />
+            <section className="rounded-3xl border p-5" style={{ borderColor: theme.border }}>
+              <h2 className="text-lg" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
+                Payouts
+              </h2>
+              <p className="mt-2 text-sm" style={{ color: theme.muted }}>
+                ₹{balance.available.toLocaleString('en-IN')} available. Requests go through Razorpay when payouts are
+                enabled, otherwise they are queued for processing.
+              </p>
+              <button
+                onClick={() =>
+                  void ledgerApi
+                    .requestPayout(Math.min(balance.available, 5000), `payout-${Date.now()}`)
+                    .then(load)
+                    .catch((e: Error) => setError(e.message))
+                }
+                disabled={balance.available <= 0}
+                className="mt-3 rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-40"
+                style={{ backgroundColor: theme.accent, color: theme.accentInk }}
+              >
+                Request payout
+              </button>
+            </section>
+          </div>
+        </div>
+      </div>
+      <ConductorPanel />
+    </div>
+  );
+}

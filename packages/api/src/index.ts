@@ -33,3 +33,13 @@ export { payoutsApi } from './payouts';
 export type { PayoutsSummary, ReelEarnings, PayoutRequest, RequestPayoutInput } from './payouts';
 export { moderationApi, REPORT_REASONS, REPORT_REASON_LABELS } from './moderation';
 export type { ReportReason, BlockedUser } from './moderation';
+export {
+  brandsApi,
+  campaignsApi,
+  dealsApi,
+  ledgerApi,
+  complianceApi,
+  socialApi,
+  conductorApi,
+  whatsappApi,
+} from './superapp';
