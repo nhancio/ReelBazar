@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { campaignsApi, complianceApi, dealsApi, ledgerApi, socialApi } from '@reelbazaar/api';
 import { Metric, StatusPill } from '@reelbazaar/ui';
 import { useRole } from '../../context/RoleContext';
@@ -13,6 +14,7 @@ const COMPLIANCE_KINDS = ['tax_id', 'contract', 'disclosure', 'other'] as const;
 export default function InfluencerHome() {
   const { theme } = useRole();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [deals, setDeals] = useState<Deal[]>([]);
   const [balance, setBalance] = useState({ pending: 0, available: 0, paid: 0 });
   const [accounts, setAccounts] = useState<Array<Record<string, unknown>>>([]);
@@ -330,12 +332,7 @@ export default function InfluencerHome() {
                 enabled, otherwise they are queued for processing.
               </p>
               <button
-                onClick={() =>
-                  void ledgerApi
-                    .requestPayout(Math.min(balance.available, 5000), `payout-${Date.now()}`)
-                    .then(load)
-                    .catch((e: Error) => setError(e.message))
-                }
+                onClick={() => void navigate('/payouts')}
                 disabled={balance.available <= 0}
                 className="mt-3 rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-40"
                 style={{ backgroundColor: theme.accent, color: theme.accentInk }}

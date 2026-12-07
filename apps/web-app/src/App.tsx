@@ -17,6 +17,7 @@ import DiscoverPage from './pages/DiscoverPage';
 import BrandMatchesPage from './pages/BrandMatchesPage';
 import InfluencerSearchPage from './pages/InfluencerSearchPage';
 import BrandPerformancePage from './pages/BrandPerformancePage';
+import PayoutsPage from './pages/PayoutsPage';
 import InfluencerHome from './spaces/influencer/InfluencerHome';
 import BrandHome from './spaces/brand/BrandHome';
 
@@ -83,6 +84,7 @@ export default function App() {
             <Route path="/matches/brands" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <BrandMatchesPage />} />
             <Route path="/matches/influencers" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <InfluencerSearchPage />} />
             <Route path="/brand/performance" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <BrandPerformancePage />} />
+            <Route path="/payouts" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <PayoutsPage />} />
           </Route>
           <Route path="*" element={<Navigate to={home} replace />} />
         </Routes>
