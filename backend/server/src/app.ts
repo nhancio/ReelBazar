@@ -17,6 +17,7 @@ import { payoutsRouter } from './routes/payouts';
 import { moderationRouter } from './routes/moderation';
 import { instagramRouter } from './routes/instagram';
 import { brandsRouter } from './routes/brands';
+import { campaignsRouter } from './routes/campaigns';
 import { isProductionRuntime } from './orderLogic';
 
 initFirebaseAdmin();
@@ -224,6 +225,7 @@ apiRouter.use('/payouts', payoutsRouter);
 apiRouter.use('/moderation', moderationRouter);
 apiRouter.use('/instagram', instagramRouter);
 apiRouter.use('/brands', brandsRouter);
+apiRouter.use('/campaigns', campaignsRouter);
 
 apiRouter.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
