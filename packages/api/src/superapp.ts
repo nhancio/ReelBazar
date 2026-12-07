@@ -62,6 +62,9 @@ export const conductorApi = {
   actions: (status = 'proposed') => api.get<{ actions: ConductorAction[] }>('/conductor/actions', { params: { status } }),
   approve: (id: string) => api.post<{ action: ConductorAction }>(`/conductor/actions/${id}/approve`),
   reject: (id: string) => api.post<{ action: ConductorAction }>(`/conductor/actions/${id}/reject`),
+  preferences: () => api.get<{ preferences: { proactiveEnabled: boolean } }>('/conductor/preferences'),
+  updatePreferences: (data: { proactiveEnabled?: boolean }) =>
+    api.patch<{ preferences: { proactiveEnabled: boolean } }>('/conductor/preferences', { body: data }),
 };
 
 export const whatsappApi = {

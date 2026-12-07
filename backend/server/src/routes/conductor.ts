@@ -80,6 +80,30 @@ conductorRouter.get('/actions', authMiddleware, requireRegistered, async (req: R
   }
 });
 
+conductorRouter.get('/preferences', authMiddleware, requireRegistered, async (req: Request, res: Response) => {
+  try {
+    const doc = await db().collection('conductorPreferences').doc(req.user!.id).get();
+    res.json({ preferences: { proactiveEnabled: true, ...(doc.data() ?? {}) } });
+  } catch {
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
+conductorRouter.patch('/preferences', authMiddleware, requireRegistered, async (req: Request, res: Response) => {
+  try {
+    const updates: Record<string, unknown> = { updatedAt: new Date().toISOString() };
+    if (typeof req.body?.proactiveEnabled === 'boolean') updates.proactiveEnabled = req.body.proactiveEnabled;
+    if (Object.keys(updates).length === 1) return res.status(400).json({ message: 'Nothing to update' });
+
+    const ref = db().collection('conductorPreferences').doc(req.user!.id);
+    await ref.set(updates, { merge: true });
+    const doc = await ref.get();
+    res.json({ preferences: { proactiveEnabled: true, ...doc.data() } });
+  } catch {
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
 conductorRouter.post('/actions/:id/approve', authMiddleware, requireRegistered, async (req: Request, res: Response) => {
   try {
     const uid = req.user!.id;

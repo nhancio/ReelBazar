@@ -108,6 +108,10 @@ export async function runTriggersOnce(now: Date = new Date()): Promise<number> {
     db().collection('users').limit(500).get(),
     db().collection('complianceDocs').get(),
   ]);
+  const prefsSnap = await db().collection('conductorPreferences').get();
+  const optedOut = new Set(
+    prefsSnap.docs.filter((d) => d.data().proactiveEnabled === false).map((d) => d.id),
+  );
 
   const campaigns = campaignsSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<TriggerCampaign, 'id' | 'invitedUids'>) }));
   const inviteSnap = await db().collection('deals').get();
@@ -132,6 +136,7 @@ export async function runTriggersOnce(now: Date = new Date()): Promise<number> {
 
   let created = 0;
   for (const plan of plans) {
+    if (optedOut.has(plan.uid)) continue;
     const ref = db().collection('conductorActions').doc(plan.idempotencyKey);
     const existing = await ref.get();
     if (existing.exists) continue;

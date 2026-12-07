@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { complianceApi, dealsApi, ledgerApi, socialApi } from '@reelbazaar/api';
+import { campaignsApi, complianceApi, dealsApi, ledgerApi, socialApi } from '@reelbazaar/api';
 import { Metric, StatusPill } from '@reelbazaar/ui';
 import { useRole } from '../../context/RoleContext';
 import { useAuth } from '../../context/AuthContext';
 import ConductorPanel from '../../components/ConductorPanel';
 import ApprovalInbox from '../../components/ApprovalInbox';
-import type { ComplianceDoc, Deal } from '@reelbazaar/config';
+import type { Campaign, ComplianceDoc, Deal } from '@reelbazaar/config';
 
 const PLATFORMS = ['instagram', 'x', 'linkedin'] as const;
+const COMPLIANCE_KINDS = ['tax_id', 'contract', 'disclosure', 'other'] as const;
 
 export default function InfluencerHome() {
   const { theme } = useRole();
@@ -16,16 +17,25 @@ export default function InfluencerHome() {
   const [balance, setBalance] = useState({ pending: 0, available: 0, paid: 0 });
   const [accounts, setAccounts] = useState<Array<Record<string, unknown>>>([]);
   const [docs, setDocs] = useState<ComplianceDoc[]>([]);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [handles, setHandles] = useState<Record<string, string>>({});
+  const [docForm, setDocForm] = useState<{ kind: string; title: string; fileUrl: string }>({ kind: 'tax_id', title: '', fileUrl: '' });
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const [d, l, s, c] = await Promise.all([dealsApi.list(), ledgerApi.get(), socialApi.list(), complianceApi.list()]);
+      const [d, l, s, c, cp] = await Promise.all([
+        dealsApi.list(),
+        ledgerApi.get(),
+        socialApi.list(),
+        complianceApi.list(),
+        campaignsApi.list(),
+      ]);
       setDeals(d.deals);
       setBalance(l.balance);
       setAccounts(s.accounts);
       setDocs(c.docs);
+      setCampaigns(cp.campaigns);
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load your workspace');
@@ -57,9 +67,15 @@ export default function InfluencerHome() {
     }
   }
 
-  async function addDisclosure() {
+  async function addComplianceDoc() {
+    if (!docForm.title.trim()) return;
     try {
-      await complianceApi.add({ kind: 'disclosure', title: `#ad disclosure ${new Date().toLocaleDateString()}` });
+      await complianceApi.add({
+        kind: docForm.kind,
+        title: docForm.title.trim(),
+        ...(docForm.fileUrl.trim() ? { fileUrl: docForm.fileUrl.trim() } : {}),
+      });
+      setDocForm({ kind: 'tax_id', title: '', fileUrl: '' });
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not add document');
@@ -207,16 +223,80 @@ export default function InfluencerHome() {
             </section>
 
             <section className="rounded-3xl border p-5" style={{ borderColor: theme.border }}>
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
-                  Compliance vault
-                </h2>
-                <button
-                  onClick={() => void addDisclosure()}
-                  className="rounded-full border px-3 py-1 text-xs font-semibold"
-                  style={{ borderColor: theme.border }}
+              <h2 className="text-lg" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
+                Discover campaigns
+              </h2>
+              {campaigns.length === 0 ? (
+                <p className="mt-3 text-sm" style={{ color: theme.muted }}>
+                  No live campaigns right now. Brands launch new activations regularly.
+                </p>
+              ) : (
+                <ul className="mt-4 space-y-3">
+                  {campaigns.slice(0, 6).map((c) => (
+                    <li key={c.id} className="rounded-2xl border p-4" style={{ borderColor: theme.border }}>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-sm font-semibold">{c.title}</span>
+                        <span className="text-xs font-semibold">₹{Number(c.budgetInr).toLocaleString('en-IN')}</span>
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-xs" style={{ color: theme.muted }}>
+                        {c.brief}
+                      </p>
+                      {c.niches?.length ? (
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {c.niches.map((n) => (
+                            <span key={n} className="rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wide" style={{ borderColor: theme.border, color: theme.muted }}>
+                              {n}
+                            </span>
+                          ))}
+                        </div>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="rounded-3xl border p-5" style={{ borderColor: theme.border }}>
+              <h2 className="text-lg" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
+                Compliance vault
+              </h2>
+              <div className="mt-4 grid gap-2 sm:grid-cols-[auto_1fr_1fr_auto]">
+                <select
+                  value={docForm.kind}
+                  onChange={(e) => setDocForm((f) => ({ ...f, kind: e.target.value }))}
+                  aria-label="Document kind"
+                  className="rounded-full border bg-transparent px-3 py-1.5 text-xs outline-none"
+                  style={{ borderColor: theme.border, color: theme.ink }}
                 >
-                  + Disclosure
+                  {COMPLIANCE_KINDS.map((k) => (
+                    <option key={k} value={k}>
+                      {k.replace('_', ' ')}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  value={docForm.title}
+                  onChange={(e) => setDocForm((f) => ({ ...f, title: e.target.value }))}
+                  placeholder="Title (e.g. GST certificate)"
+                  aria-label="Document title"
+                  className="min-w-0 rounded-full border bg-transparent px-3 py-1.5 text-xs outline-none"
+                  style={{ borderColor: theme.border }}
+                />
+                <input
+                  value={docForm.fileUrl}
+                  onChange={(e) => setDocForm((f) => ({ ...f, fileUrl: e.target.value }))}
+                  placeholder="File URL (optional)"
+                  aria-label="Document file URL"
+                  className="min-w-0 rounded-full border bg-transparent px-3 py-1.5 text-xs outline-none"
+                  style={{ borderColor: theme.border }}
+                />
+                <button
+                  onClick={() => void addComplianceDoc()}
+                  disabled={!docForm.title.trim()}
+                  className="rounded-full px-4 py-1.5 text-xs font-semibold disabled:opacity-40"
+                  style={{ backgroundColor: theme.accent, color: theme.accentInk }}
+                >
+                  Add
                 </button>
               </div>
               {docs.length === 0 ? (
@@ -227,7 +307,10 @@ export default function InfluencerHome() {
                 <ul className="mt-4 space-y-2">
                   {docs.map((doc) => (
                     <li key={doc.id} className="flex items-center justify-between rounded-2xl border px-4 py-2.5" style={{ borderColor: theme.border }}>
-                      <span className="text-sm">{doc.title}</span>
+                      <span className="text-sm">
+                        {doc.title}
+                        <span className="ml-2 text-[10px] uppercase tracking-wide opacity-50">{doc.kind.replace('_', ' ')}</span>
+                      </span>
                       <StatusPill status={doc.status} />
                     </li>
                   ))}

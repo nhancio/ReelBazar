@@ -9,6 +9,8 @@ export default function ApprovalInbox() {
   const [actions, setActions] = useState<ConductorAction[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [proactive, setProactive] = useState(true);
+  const [prefBusy, setPrefBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -21,7 +23,24 @@ export default function ApprovalInbox() {
 
   useEffect(() => {
     void load();
+    conductorApi
+      .preferences()
+      .then((r) => setProactive(r.preferences.proactiveEnabled))
+      .catch(() => {});
   }, [load]);
+
+  async function toggleProactive() {
+    setPrefBusy(true);
+    const next = !proactive;
+    try {
+      await conductorApi.updatePreferences({ proactiveEnabled: next });
+      setProactive(next);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not update preferences');
+    } finally {
+      setPrefBusy(false);
+    }
+  }
 
   async function resolve(action: ConductorAction, approve: boolean) {
     setBusyId(action.id);
@@ -46,6 +65,24 @@ export default function ApprovalInbox() {
         <span className="text-xs" style={{ color: theme.muted }}>
           {actions.length} pending
         </span>
+      </div>
+
+      <div className="mt-3 flex items-center justify-between rounded-2xl border px-3.5 py-2.5" style={{ borderColor: theme.border }}>
+        <span className="text-xs">Proactive suggestions</span>
+        <button
+          onClick={() => void toggleProactive()}
+          disabled={prefBusy}
+          role="switch"
+          aria-checked={proactive}
+          className="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50"
+          style={{
+            backgroundColor: proactive ? theme.accent : 'transparent',
+            color: proactive ? theme.accentInk : theme.muted,
+            border: `1px solid ${theme.border}`,
+          }}
+        >
+          {proactive ? 'On' : 'Off'}
+        </button>
       </div>
 
       {actions.length === 0 ? (
