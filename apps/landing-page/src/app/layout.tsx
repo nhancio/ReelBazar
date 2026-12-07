@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { DM_Sans } from 'next/font/google';
+import { DM_Sans, Bodoni_Moda } from 'next/font/google';
 import { LANDING_ORIGIN } from '../lib/config';
 import { MEDIA } from '../lib/media';
 import {
@@ -15,6 +15,14 @@ const dmSans = DM_Sans({
   display: 'swap',
   variable: '--font-dm-sans',
   weight: ['400', '500', '600', '700'],
+});
+
+const bodoni = Bodoni_Moda({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-bodoni',
+  style: ['normal', 'italic'],
+  weight: ['400', '500', '600', '700', '800', '900'],
 });
 
 const site = new URL(LANDING_ORIGIN);
@@ -94,7 +102,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${dmSans.variable} scroll-smooth`}>
+    <html lang="en" className={`${dmSans.variable} ${bodoni.variable} scroll-smooth`}>
       <body className={dmSans.className}>
         <script
           type="application/ld+json"

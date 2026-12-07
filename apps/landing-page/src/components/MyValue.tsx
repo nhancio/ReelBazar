@@ -59,45 +59,90 @@ const SAMPLE: CardData = {
   },
 };
 
-function downloadPng(card: CardData) {
+const SERIF = "Didot, 'Bodoni 72', 'Bodoni MT', Georgia, serif";
+const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+
+/** Decorative barcode from the handle — editorial print detail for the share card. */
+function barcodeBars(username: string, x: number, y: number, h: number): string {
+  const bars: string[] = [];
+  let cx = x;
+  for (let i = 0; i < 46; i++) {
+    const code = username.charCodeAt(i % Math.max(username.length, 1)) + i * 7;
+    const w = 2 + (code % 5);
+    if (i % 3 !== 1) bars.push(`<rect x="${cx}" y="${y}" width="${w}" height="${h}" fill="#1a1114"/>`);
+    cx += w + 3 + (code % 4);
+  }
+  return bars.join("");
+}
+
+/** Story-format (1080x1920) editorial cover, rendered to PNG for sharing. */
+export function cardSvg(card: CardData): string {
   const { stats: s, valuation: v } = card;
   const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a1f4d"/><stop offset=".55" stop-color="#431833"/><stop offset="1" stop-color="#db2777"/></linearGradient></defs>
-<rect width="1080" height="1350" rx="48" fill="url(#g)"/>
-<text x="72" y="110" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#f9a8d4">RAVA · MY ACCOUNT WORTH</text>
-<circle cx="140" cy="240" r="64" fill="#db2777"/><text x="140" y="258" text-anchor="middle" font-family="Arial" font-size="52" font-weight="700" fill="#fff">${esc((s.username[0] || "R").toUpperCase())}</text>
-<text x="228" y="228" font-family="Arial" font-size="44" font-weight="700" fill="#fff">@${esc(s.username)}</text>
-<text x="228" y="278" font-family="Arial" font-size="30" fill="#fbcfe8">${compact(s.followers)} followers · ${pct(s.engagementRate)} engagement</text>
-<text x="72" y="430" font-family="Arial" font-size="32" fill="#f9a8d4">ESTIMATED ACCOUNT WORTH</text>
-<text x="72" y="540" font-family="Arial" font-size="118" font-weight="800" fill="#fff">${compactInr(v.accountWorth)}</text>
-<text x="72" y="600" font-family="Arial" font-size="28" fill="#fbcfe8">${esc(v.formula)}</text>
-<g font-family="Arial"><rect x="72" y="680" width="288" height="180" rx="28" fill="rgba(255,255,255,.12)"/><rect x="396" y="680" width="288" height="180" rx="28" fill="rgba(255,255,255,.12)"/><rect x="720" y="680" width="288" height="180" rx="28" fill="rgba(255,255,255,.12)"/>
-<text x="100" y="750" font-size="28" fill="#f9a8d4">AVG VIEWS</text><text x="100" y="820" font-size="52" font-weight="700" fill="#fff">${compact(s.avgViews)}</text>
-<text x="424" y="750" font-size="28" fill="#f9a8d4">1 REEL</text><text x="424" y="820" font-size="52" font-weight="700" fill="#fff">${compactInr(v.perReel)}</text>
-<text x="748" y="750" font-size="28" fill="#f9a8d4">1 POST</text><text x="748" y="820" font-size="52" font-weight="700" fill="#fff">${compactInr(v.perPost)}</text>
-<rect x="72" y="900" width="288" height="180" rx="28" fill="rgba(255,255,255,.12)"/><rect x="396" y="900" width="624" height="180" rx="28" fill="rgba(255,255,255,.12)"/>
-<text x="100" y="970" font-size="28" fill="#f9a8d4">1 STORY</text><text x="100" y="1040" font-size="52" font-weight="700" fill="#fff">${compactInr(v.perStory)}</text>
-<text x="424" y="970" font-size="28" fill="#f9a8d4">MONTHLY POTENTIAL</text><text x="424" y="1040" font-size="52" font-weight="700" fill="#fff">${compactInr(v.monthlyPotential)}</text></g>
-<text x="72" y="1220" font-family="Arial" font-size="30" font-weight="700" fill="#fff">rava.one/myacc</text>
-<text x="72" y="1270" font-family="Arial" font-size="24" fill="#fbcfe8">Estimate only — based on India creator rate benchmarks.</text></svg>`;
+  const W = 1080, H = 1920, M = 84;
+  const ink = "#1a1114", pink = "#e11d6f", muted = "#6f6159", paper = "#f6efe6";
+  const handle = `@${s.username}`;
+  const handleSize = Math.max(44, Math.min(78, (W - 2 * M) / (handle.length * 0.54)));
+  const worthSize = Math.min(180, (W - 2 * M) / (compactInr(v.accountWorth).length * 0.56));
+
+  const rows: Array<[string, string, number]> = [
+    ["LOOK 01", "Reel", v.perReel],
+    ["LOOK 02", "Post", v.perPost],
+    ["LOOK 03", "Story", v.perStory],
+  ];
+  const rowSvg = rows.map(([k, label, price], i) => {
+    const y = 940 + i * 120;
+    return `<text x="${M}" y="${y}" font-family="${SANS}" font-size="22" letter-spacing="5" fill="${pink}">${k}</text>
+<text x="${M}" y="${y + 46}" font-family="${SERIF}" font-size="42" fill="${ink}">${label}</text>
+<line x1="${M + 190}" y1="${y + 34}" x2="${W - M - 190}" y2="${y + 34}" stroke="${muted}" stroke-width="1" stroke-dasharray="1 7"/>
+<text x="${W - M}" y="${y + 44}" text-anchor="end" font-family="${SERIF}" font-size="46" fill="${ink}">${esc(inr(price))}</text>
+<line x1="${M}" y1="${y + 78}" x2="${W - M}" y2="${y + 78}" stroke="rgba(26,17,20,.18)" stroke-width="1"/>`;
+  }).join("");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+<rect width="${W}" height="${H}" fill="${paper}"/>
+<rect x="${M}" y="${M}" width="${W - 2 * M}" height="${H - 2 * M}" fill="none" stroke="rgba(26,17,20,.28)" stroke-width="1"/>
+<text x="${M + 44}" y="${M + 82}" font-family="${SANS}" font-size="38" font-weight="700" letter-spacing="10" fill="${ink}">RAVA</text>
+<text x="${W - M - 44}" y="${M + 78}" text-anchor="end" font-family="${SANS}" font-size="22" letter-spacing="4" fill="${muted}">THE VALUE ISSUE · N° 01</text>
+<line x1="${M + 44}" y1="${M + 122}" x2="${W - M - 44}" y2="${M + 122}" stroke="${ink}" stroke-width="1"/>
+<text x="${M + 44}" y="${M + 300}" font-family="${SERIF}" font-style="italic" font-size="${handleSize}" fill="${ink}">${esc(handle)}</text>
+<text x="${M + 44}" y="${M + 352}" font-family="${SANS}" font-size="24" letter-spacing="3" fill="${muted}">${compact(s.followers)} FOLLOWERS · ${pct(s.engagementRate)} ENGAGEMENT${s.viewsEstimated ? " · VIEWS ESTIMATED" : ""}</text>
+<line x1="${M + 44}" y1="${M + 410}" x2="${W - M - 44}" y2="${M + 410}" stroke="rgba(26,17,20,.18)" stroke-width="1"/>
+<text x="${M + 44}" y="${M + 520}" font-family="${SANS}" font-size="24" font-weight="700" letter-spacing="7" fill="${pink}">ESTIMATED ACCOUNT WORTH</text>
+<text x="${M + 44}" y="${M + 700}" font-family="${SERIF}" font-size="${worthSize}" fill="${ink}">${esc(compactInr(v.accountWorth))}</text>
+<text x="${M + 44}" y="${M + 760}" font-family="${SERIF}" font-style="italic" font-size="26" fill="${muted}">${esc(v.formula)}</text>
+<line x1="${M + 44}" y1="${M + 810}" x2="${W - M - 44}" y2="${M + 810}" stroke="${ink}" stroke-width="1"/>
+<g>${rowSvg}</g>
+<text x="${M}" y="1354" font-family="${SANS}" font-size="22" letter-spacing="5" fill="${pink}">MONTHLY POTENTIAL</text>
+<text x="${M}" y="1408" font-family="${SERIF}" font-size="46" fill="${ink}">${esc(inr(v.monthlyPotential))}</text>
+<text x="${W - M}" y="1400" text-anchor="end" font-family="${SERIF}" font-style="italic" font-size="26" fill="${muted}">${esc(v.monthlyAssumption)}</text>
+<line x1="${M}" y1="1446" x2="${W - M}" y2="1446" stroke="rgba(26,17,20,.18)" stroke-width="1"/>
+${barcodeBars(s.username, M, 1620, 88)}
+<text x="${M}" y="1782" font-family="${SANS}" font-size="30" font-weight="700" letter-spacing="4" fill="${ink}">rava.one/myvalue</text>
+<text x="${W - M}" y="1780" text-anchor="end" font-family="${SANS}" font-size="20" letter-spacing="2" fill="${muted}">ESTIMATE ONLY</text>
+<text x="${M}" y="1824" font-family="${SANS}" font-size="20" letter-spacing="2" fill="${muted}">INDIA CREATOR-RATE BENCHMARKS · NOT A GUARANTEE OF EARNINGS OR SALE PRICE</text>
+</svg>`;
+}
+
+function downloadPng(card: CardData) {
+  const svg = cardSvg(card);
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
   const img = new Image();
   img.onload = () => {
-    const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+    const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
     c.getContext("2d")?.drawImage(img, 0, 0);
     URL.revokeObjectURL(url);
     c.toBlob((b) => {
       if (!b) return;
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(b); a.download = `rava-${s.username}-worth.png`; a.click();
+      a.href = URL.createObjectURL(b); a.download = `rava-${card.stats.username}-value.png`; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }, "image/png");
   };
   img.src = url;
 }
 
-export default function MyAcc() {
+export default function MyValue() {
   const [handle, setHandle] = useState("");
   const [card, setCard] = useState<CardData | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -137,6 +182,7 @@ export default function MyAcc() {
         setDiscoveryConfigured(false);
       });
     const q = new URLSearchParams(window.location.search);
+    if (q.get("sample") && !card) { setCard(SAMPLE); return; }
     const code = q.get("code");
     if (q.get("error")) { setNotice("Instagram login was cancelled. You can still try a @handle lookup."); return; }
     if (!code || exchanging.current) return;
@@ -179,53 +225,53 @@ export default function MyAcc() {
   const share = async () => {
     if (!card) return;
     track("share");
-    const text = `My Instagram is worth an estimated ${compactInr(card.valuation.accountWorth)} 💅 1 reel ≈ ${inr(card.valuation.perReel)} · 1 post ≈ ${inr(card.valuation.perPost)} · 1 story ≈ ${inr(card.valuation.perStory)}. Check yours:`;
-    const url = "https://rava.one/myacc";
+    const text = `My Instagram is worth an estimated ${compactInr(card.valuation.accountWorth)} 🖤 1 reel ≈ ${inr(card.valuation.perReel)} · 1 post ≈ ${inr(card.valuation.perPost)} · 1 story ≈ ${inr(card.valuation.perStory)}. Check yours:`;
+    const url = "https://rava.one/myvalue";
     try {
-      if (navigator.share) { await navigator.share({ title: "My Rava account worth", text, url }); return; }
+      if (navigator.share) { await navigator.share({ title: "My Rava value card", text, url }); return; }
       throw new Error("no-share");
-    } catch { try { await navigator.clipboard.writeText(`${text} ${url}`); setNotice("Share text copied — paste it anywhere."); } catch { setNotice("Copy this link: https://rava.one/myacc"); } }
+    } catch { try { await navigator.clipboard.writeText(`${text} ${url}`); setNotice("Share text copied — paste it anywhere."); } catch { setNotice("Copy this link: https://rava.one/myvalue"); } }
   };
 
   const s = card?.stats, v = card?.valuation;
 
   return (
-    <main className="myacc">
-      <header className="myacc-top">
-        <span className="myacc-logo">Rava</span>
-        <span className="myacc-badge">Free · No signup</span>
+    <main className="myvalue">
+      <header className="myvalue-top">
+        <span className="myvalue-logo">Rava</span>
+        <span className="myvalue-badge">Free · No signup</span>
       </header>
 
-      <section className="myacc-hero">
-        <p className="myacc-eyebrow">✦ Instagram worth calculator</p>
+      <section className="myvalue-hero">
+        <p className="myvalue-eyebrow">The Value Issue · N° 01</p>
         <h1>What is your Instagram <em>worth?</em></h1>
-        <p className="myacc-sub">Drop your @handle for an instant estimate from your public profile — no Facebook Page needed. Connect Instagram later for private insights (views, engagement) when you want the accurate card.</p>
+        <p className="myvalue-sub">Drop your @handle for an instant estimate from your public profile. Connect Instagram for the accurate card — private insights like views and engagement, never your password.</p>
 
-        <form className="myacc-form" onSubmit={lookup}>
+        <form className="myvalue-form" onSubmit={lookup}>
           <span aria-hidden="true">@</span>
           <input value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="yourhandle" aria-label="Instagram handle" autoCapitalize="none" autoCorrect="off" />
           <button type="submit" disabled={!!busy}>{busy === "Reading @handle…" ? "Reading…" : "Get my card"}</button>
         </form>
 
-        <div className="myacc-or"><span />or<span /></div>
-        <button className="myacc-connect" onClick={connect} disabled={!!busy}>
+        <div className="myvalue-or"><span />or<span /></div>
+        <button className="myvalue-connect" onClick={connect} disabled={!!busy}>
           {busy && busy !== "Reading @handle…" ? busy : "Connect Instagram for accurate numbers"}
         </button>
-        <p className="myacc-fine">
-          @handle uses public Instagram profile stats (followers &amp; posts; views estimated). Connect is optional for accurate insights — we never see your password
+        <p className="myvalue-fine">
+          @handle uses public Instagram profile stats (followers &amp; posts; views estimated). Connect is optional for accurate insights
           {loginConfigured === false ? " · Connect pending server keys" : ""}
           {discoveryConfigured === true ? " · Meta Discovery also available" : ""}
         </p>
 
-        {notice && <p className="myacc-notice" role="status">{notice} <button onClick={() => { setCard(SAMPLE); setNotice(null); }}>Preview a sample card →</button></p>}
-        {!card && !notice && <button className="myacc-sample" onClick={() => setCard(SAMPLE)}>Just curious? Preview a sample card →</button>}
+        {notice && <p className="myvalue-notice" role="status">{notice} <button onClick={() => { setCard(SAMPLE); setNotice(null); }}>Preview a sample card →</button></p>}
+        {!card && !notice && <button className="myvalue-sample" onClick={() => setCard(SAMPLE)}>Just curious? Preview a sample card →</button>}
       </section>
 
       {s && v && (
-        <section className="myacc-card" aria-live="polite">
-          {card.sample && <p className="myacc-sampletag">Sample card — demo numbers, not a real account</p>}
-          <div className="myacc-cardhead">
-            {s.profilePictureUrl ? <img src={s.profilePictureUrl} alt="" width={64} height={64} /> : <span className="myacc-avatar">{(s.username[0] || "R").toUpperCase()}</span>}
+        <section className="myvalue-card" aria-live="polite">
+          {card.sample && <p className="myvalue-sampletag">Sample card — demo numbers, not a real account</p>}
+          <div className="myvalue-cardhead">
+            {s.profilePictureUrl ? <img src={s.profilePictureUrl} alt="" width={56} height={56} /> : <span className="myvalue-avatar">{(s.username[0] || "R").toUpperCase()}</span>}
             <div>
               <strong>@{s.username}</strong>
               <span>
@@ -239,38 +285,38 @@ export default function MyAcc() {
             </div>
           </div>
 
-          <p className="myacc-worthlabel">Estimated account worth</p>
-          <p className="myacc-worth">{compactInr(v.accountWorth)}</p>
-          <p className="myacc-formula">{v.formula} · Monthly potential {inr(v.monthlyPotential)} ({v.monthlyAssumption})</p>
+          <p className="myvalue-worthlabel">Estimated account worth</p>
+          <p className="myvalue-worth">{compactInr(v.accountWorth)}</p>
+          <p className="myvalue-formula">{v.formula} · Monthly {inr(v.monthlyPotential)} ({v.monthlyAssumption})</p>
 
-          <div className="myacc-stats">
+          <div className="myvalue-rates">
+            <div><span>Look 01 · Reel</span><strong>{inr(v.perReel)}</strong></div>
+            <div><span>Look 02 · Post</span><strong>{inr(v.perPost)}</strong></div>
+            <div><span>Look 03 · Story</span><strong>{inr(v.perStory)}</strong></div>
+          </div>
+
+          <div className="myvalue-stats">
             <div><span>Followers</span><strong>{compact(s.followers)}</strong></div>
-            <div><span>Engagement rate</span><strong>{pct(s.engagementRate)}</strong></div>
+            <div><span>Engagement</span><strong>{pct(s.engagementRate)}</strong></div>
             <div><span>Avg views</span><strong>{compact(s.avgViews)}</strong></div>
             <div><span>Avg likes</span><strong>{compact(s.avgLikes)}</strong></div>
             <div><span>Avg comments</span><strong>{compact(s.avgComments)}</strong></div>
             <div><span>Posts</span><strong>{s.mediaCount ? compact(s.mediaCount) : "—"}</strong></div>
           </div>
 
-          <div className="myacc-rates">
-            <div><span>1 Reel</span><strong>{inr(v.perReel)}</strong></div>
-            <div><span>1 Post</span><strong>{inr(v.perPost)}</strong></div>
-            <div><span>1 Story</span><strong>{inr(v.perStory)}</strong></div>
-          </div>
-
-          <div className="myacc-actions">
+          <div className="myvalue-actions">
             <button onClick={share}>Share my card</button>
-            <button onClick={() => { if (card) { track("download"); downloadPng(card); } }}>Download PNG</button>
+            <button onClick={() => { if (card) { track("download"); downloadPng(card); } }}>Download story PNG</button>
             {(s.source === "business_discovery" || s.source === "public_profile") && (
               <button onClick={connect}>Connect for accurate numbers</button>
             )}
           </div>
-          <p className="myacc-disclaimer">Estimate only, from India creator-rate benchmarks (per-view reel slabs, engagement vs similar-sized accounts). Not a guarantee of earnings or sale price.</p>
+          <p className="myvalue-disclaimer">Estimate only, from India creator-rate benchmarks (per-view reel slabs, engagement vs similar-sized accounts). Not a guarantee of earnings or sale price.</p>
         </section>
       )}
 
-      <footer className="myacc-foot">
-        <a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>Estimates by Rava · rava.one/myacc</span>
+      <footer className="myvalue-foot">
+        <a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>Estimates by Rava · rava.one/myvalue</span>
       </footer>
     </main>
   );

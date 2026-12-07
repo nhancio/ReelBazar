@@ -1,18 +1,17 @@
-import type { Metadata } from "next";
-import MyAcc from "../../components/MyAcc";
+"use client";
 
-export const metadata: Metadata = {
-  title: "What is your Instagram worth? — Rava",
-  description:
-    "Free Instagram worth calculator: followers, engagement rate, average views, and what to charge for 1 reel, 1 post and 1 story — plus your estimated account worth in ₹.",
-  alternates: { canonical: "/myacc" },
-  openGraph: {
-    title: "What is your Instagram worth? — Rava",
-    description: "Get your beautiful creator worth card in seconds. No signup.",
-    url: "/myacc",
-  },
-};
+import { useEffect } from "react";
 
-export default function MyAccPage() {
-  return <MyAcc />;
+/** /myacc is retired: keep old links and in-flight Meta OAuth callbacks working. */
+export default function MyAccRedirect() {
+  useEffect(() => {
+    window.location.replace(`/myvalue${window.location.search}${window.location.hash}`);
+  }, []);
+  return (
+    <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", fontFamily: "serif" }}>
+      <p>
+        This page moved to <a href="/myvalue">/myvalue</a>.
+      </p>
+    </main>
+  );
 }

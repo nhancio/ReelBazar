@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
-import MyAcc from "../components/MyAcc";
+import SuperAppLanding from "../components/SuperAppLanding";
 
 export const metadata: Metadata = {
-  title: "What is your Instagram worth? — Rava",
+  title: "Rava — The AI agency for influencers and brands",
   description:
-    "Free Instagram worth calculator: followers, engagement rate, average views, and what to charge for 1 reel, 1 post and 1 story — plus your estimated account worth in ₹.",
-  alternates: { canonical: "/myacc" },
+    "Rava is the super app for creators and brands: brand deals, launch activations, faster payouts, compliance and Conductor, the proactive AI agent that works across web, WhatsApp and LinkedIn.",
+  alternates: { canonical: "/" },
 };
 
-// For today, rava.one opens straight on the Instagram-worth tool.
-// The previous landing page is preserved untouched in components/LegacyLanding.tsx
-// and still reachable at /legacy — restore it by rendering <LegacyLanding /> here.
 export default function Home() {
-  return <MyAcc />;
+  return <SuperAppLanding />;
 }
