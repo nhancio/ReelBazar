@@ -4,6 +4,7 @@ import { db } from '../utils/firebase';
 import { authMiddleware, normalizeRole, requireRegistered } from '../middleware/auth';
 import { runAgent } from '../conductor/agent';
 import { getTool } from '../conductor/tools';
+import { resolveAdvisoryAction } from '../conductor/triggers';
 import { normalizeString } from '../utils/validation';
 import type { ConductorAction } from '@reelbazaar/config';
 
@@ -113,6 +114,12 @@ conductorRouter.post('/actions/:id/approve', authMiddleware, requireRegistered, 
     const action = doc.data() as ConductorAction;
     if (action.uid !== uid) return res.status(403).json({ message: 'Not your action' });
     if (action.status !== 'proposed') return res.status(409).json({ message: `Action is ${action.status}` });
+
+    const advisory = resolveAdvisoryAction(action);
+    if (advisory) {
+      await ref.update({ status: 'executed', result: advisory, executedAt: new Date().toISOString() });
+      return res.json({ action: { id: ref.id, ...(await ref.get()).data() } });
+    }
 
     const tool = getTool(action.kind);
     if (!tool) {

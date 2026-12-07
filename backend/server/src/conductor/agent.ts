@@ -16,6 +16,7 @@ export interface AgentDeps {
   generate: (input: { system: string; turns: LlmTurn[]; tools: LlmTool[] }) => Promise<LlmResult>;
   remember: (uid: string, key: string, value: string, source: MemoryFact['source']) => Promise<MemoryFact>;
   memoryContext: (uid: string, limit?: number) => Promise<string>;
+  loadHistory: (threadId: string) => Promise<LlmTurn[]>;
   createAction: (a: { uid: string; kind: string; payload: Record<string, unknown> }) => Promise<ConductorAction>;
   saveMessage: (threadId: string, msg: { role: string; content: string }) => Promise<void>;
   runTool: (ctx: ToolContext, tool: ToolDef, args: Record<string, unknown>) => Promise<unknown>;
@@ -25,6 +26,20 @@ const defaultDeps: AgentDeps = {
   generate: generateWithTools,
   remember: rememberFact,
   memoryContext: getMemoryContext,
+  loadHistory: async (threadId) => {
+    const snap = await db()
+      .collection('conductorThreads')
+      .doc(threadId)
+      .collection('messages')
+      .orderBy('at', 'desc')
+      .limit(20)
+      .get();
+    return snap.docs
+      .reverse()
+      .map((d) => d.data() as { role?: string; content?: string })
+      .filter((m) => typeof m.content === 'string' && m.content.trim().length > 0)
+      .map((m): LlmTurn => (m.role === 'assistant' ? { role: 'model', text: m.content! } : { role: 'user', text: m.content! }));
+  },
   createAction: async (a) => {
     const id = db().collection('conductorActions').doc().id;
     const action: ConductorAction = {
@@ -88,9 +103,9 @@ export async function runAgent(
   partialDeps: Partial<AgentDeps> = {},
 ): Promise<{ reply: string; proposedActions: ConductorAction[] }> {
   const deps: AgentDeps = { ...defaultDeps, ...partialDeps };
-  const memory = await deps.memoryContext(input.uid);
+  const [memory, history] = await Promise.all([deps.memoryContext(input.uid), deps.loadHistory(input.threadId)]);
   const system = buildSystemPrompt(input, memory);
-  const turns: LlmTurn[] = [{ role: 'user', text: input.text }];
+  const turns: LlmTurn[] = [...history, { role: 'user', text: input.text }];
   const proposedActions: ConductorAction[] = [];
   const toolCtx: ToolContext = { uid: input.uid, role: input.role, channel: input.channel };
 

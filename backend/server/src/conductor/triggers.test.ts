@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { planTriggers } from './triggers';
+import { planTriggers, resolveAdvisoryAction } from './triggers';
 
 const now = new Date('2026-12-07T00:00:00.000Z');
 
@@ -51,4 +51,11 @@ test('expiring compliance doc produces a plan and keys are deterministic', () =>
   assert.equal(a.length, 1);
   assert.equal(a[0].kind, 'compliance_expiry');
   assert.deepEqual(a.map((p) => p.idempotencyKey), b.map((p) => p.idempotencyKey));
+});
+
+test('resolveAdvisoryAction handles proactive kinds and ignores executable tools', () => {
+  assert.equal(resolveAdvisoryAction({ kind: 'deadline_reminder', payload: { dealId: 'd1' } })?.acknowledged, true);
+  assert.equal(resolveAdvisoryAction({ kind: 'campaign_match', payload: { campaignId: 'c1' } })?.acknowledged, true);
+  assert.equal(resolveAdvisoryAction({ kind: 'compliance_expiry', payload: { docId: 'doc1' } })?.acknowledged, true);
+  assert.equal(resolveAdvisoryAction({ kind: 'send_email', payload: {} }), null);
 });

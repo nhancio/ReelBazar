@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { conductorApi } from '@reelbazaar/api';
 import { useRole } from '../context/RoleContext';
+import { formatActionSummary } from './ApprovalInbox';
 import type { ConductorAction } from '@reelbazaar/config';
 
 interface ChatMessage {
@@ -11,12 +12,42 @@ interface ChatMessage {
 export default function ConductorPanel() {
   const { theme } = useRole();
   const [open, setOpen] = useState(false);
+  const [loadedHistory, setLoadedHistory] = useState(false);
   const [threadId, setThreadId] = useState<string | undefined>();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [actions, setActions] = useState<ConductorAction[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open || loadedHistory) return;
+    setLoadedHistory(true);
+    void (async () => {
+      try {
+        const { threads } = await conductorApi.threads();
+        const latest = threads[0];
+        if (!latest) return;
+        const { messages: saved } = await conductorApi.messages(latest.id);
+        setThreadId(latest.id);
+        setMessages(
+          saved.map((m) => ({
+            role: m.role === 'assistant' ? 'assistant' : 'user',
+            content: m.content,
+          })),
+        );
+      } catch {
+        // Fresh chat if thread history is unavailable
+      }
+    })();
+  }, [open, loadedHistory]);
+
+  function startNewChat() {
+    setThreadId(undefined);
+    setMessages([]);
+    setActions([]);
+    setError(null);
+  }
 
   async function send() {
     const text = input.trim();
@@ -72,13 +103,24 @@ export default function ConductorPanel() {
                 Your agent across web & WhatsApp
               </p>
             </div>
-            <button
-              onClick={() => setOpen(false)}
-              aria-label="Close Conductor"
-              className="rounded-full px-2 py-1 text-lg leading-none opacity-60 hover:opacity-100"
-            >
-              ×
-            </button>
+            <div className="flex items-center gap-2">
+              {messages.length > 0 ? (
+                <button
+                  onClick={startNewChat}
+                  className="rounded-full border px-2.5 py-1 text-[11px] font-semibold opacity-75 hover:opacity-100"
+                  style={{ borderColor: theme.border }}
+                >
+                  New
+                </button>
+              ) : null}
+              <button
+                onClick={() => setOpen(false)}
+                aria-label="Close Conductor"
+                className="rounded-full px-2 py-1 text-lg leading-none opacity-60 hover:opacity-100"
+              >
+                ×
+              </button>
+            </div>
           </header>
 
           <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
@@ -108,30 +150,33 @@ export default function ConductorPanel() {
                 Conductor is thinking…
               </p>
             ) : null}
-            {actions.map((a) => (
-              <div key={a.id} className="rounded-2xl border p-3" style={{ borderColor: theme.border }}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: theme.muted }}>
-                  Needs approval · {a.kind.replace(/_/g, ' ')}
-                </p>
-                <p className="mt-1 line-clamp-3 text-xs opacity-70">{JSON.stringify(a.payload)}</p>
-                <div className="mt-2 flex gap-2">
-                  <button
-                    onClick={() => resolve(a, true)}
-                    className="rounded-full px-3 py-1 text-xs font-semibold"
-                    style={{ backgroundColor: theme.accent, color: theme.accentInk }}
-                  >
-                    Approve
-                  </button>
-                  <button
-                    onClick={() => resolve(a, false)}
-                    className="rounded-full border px-3 py-1 text-xs font-semibold"
-                    style={{ borderColor: theme.border }}
-                  >
-                    Reject
-                  </button>
+            {actions.map((a) => {
+              const view = formatActionSummary(a);
+              return (
+                <div key={a.id} className="rounded-2xl border p-3" style={{ borderColor: theme.border }}>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: theme.muted }}>
+                    Needs approval · {view.title}
+                  </p>
+                  <p className="mt-1 line-clamp-3 text-xs opacity-75">{view.detail}</p>
+                  <div className="mt-2 flex gap-2">
+                    <button
+                      onClick={() => resolve(a, true)}
+                      className="rounded-full px-3 py-1 text-xs font-semibold"
+                      style={{ backgroundColor: theme.accent, color: theme.accentInk }}
+                    >
+                      {view.approveLabel}
+                    </button>
+                    <button
+                      onClick={() => resolve(a, false)}
+                      className="rounded-full border px-3 py-1 text-xs font-semibold"
+                      style={{ borderColor: theme.border }}
+                    >
+                      Dismiss
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
             {error ? <p className="text-xs text-[#C6524A]">{error}</p> : null}
           </div>
 

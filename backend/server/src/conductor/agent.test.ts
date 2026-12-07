@@ -7,6 +7,7 @@ import type { ConductorAction } from '@reelbazaar/config';
 function deps(overrides: Partial<AgentDeps> = {}): Partial<AgentDeps> {
   return {
     memoryContext: async () => '',
+    loadHistory: async () => [],
     remember: async () => ({ key: 'k', value: 'v', source: 'chat', confidence: 1, updatedAt: '' }),
     saveMessage: async () => {},
     createAction: async (a) => ({ id: 'act_1', status: 'proposed', createdAt: '', ...a }) as ConductorAction,
@@ -61,4 +62,25 @@ test('consequential tool is proposed, never executed', async () => {
   assert.equal(out.proposedActions.length, 1);
   assert.equal(out.proposedActions[0].kind, 'send_email');
   assert.equal(out.reply, 'I drafted it. Approve to send.');
+});
+
+test('prior thread history is prepended before the current user turn', async () => {
+  let seenTurns: unknown[] = [];
+  const out = await runAgent(
+    { uid: 'u1', role: 'brand', channel: 'web', threadId: 't2', text: 'make it 30000' },
+    deps({
+      loadHistory: async () => [
+        { role: 'user', text: 'draft a launch campaign' },
+        { role: 'model', text: 'What budget should I set?' },
+      ],
+      generate: async ({ turns }) => {
+        seenTurns = turns;
+        return { text: 'Updated to ₹30,000.', functionCalls: [] };
+      },
+    }),
+  );
+  assert.equal(seenTurns.length, 3);
+  assert.deepEqual(seenTurns[0], { role: 'user', text: 'draft a launch campaign' });
+  assert.deepEqual(seenTurns[2], { role: 'user', text: 'make it 30000' });
+  assert.equal(out.reply, 'Updated to ₹30,000.');
 });

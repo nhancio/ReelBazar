@@ -100,6 +100,17 @@ export function planTriggers(input: TriggerInput): TriggerPlan[] {
   return plans;
 }
 
+const ADVISORY_KINDS = new Set(['deadline_reminder', 'campaign_match', 'compliance_expiry']);
+
+/** Resolves proactive advisory items cleanly on approval instead of treating them as executable tools. */
+export function resolveAdvisoryAction(action: {
+  kind: string;
+  payload: Record<string, unknown>;
+}): { acknowledged: true; kind: string; payload: Record<string, unknown> } | null {
+  if (!ADVISORY_KINDS.has(action.kind)) return null;
+  return { acknowledged: true, kind: action.kind, payload: action.payload };
+}
+
 /** Loads state, plans triggers, and creates proposed actions once per idempotency key. */
 export async function runTriggersOnce(now: Date = new Date()): Promise<number> {
   const [dealsSnap, campaignsSnap, usersSnap, complianceSnap] = await Promise.all([
