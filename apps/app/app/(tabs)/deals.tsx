@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Linking,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -141,6 +142,14 @@ export default function CreatorDealsScreen() {
                 {deal.deliverables?.length ?? 0} deliverables
               </Text>
 
+              {deal.deliverableUrl ? (
+                <Pressable onPress={() => void Linking.openURL(deal.deliverableUrl!)} style={{ marginTop: 6 }}>
+                  <Text style={{ color: palette.accent, fontSize: 13, fontWeight: '600' }} numberOfLines={1}>
+                    View deliverable →
+                  </Text>
+                </Pressable>
+              ) : null}
+
               {deal.stage === 'invited' && !isBrand ? (
                 <View style={styles.actions}>
                   <Pressable
@@ -199,7 +208,7 @@ export default function CreatorDealsScreen() {
                 </Pressable>
               ) : null}
 
-              {deal.stage === 'in_progress' ? (
+              {deal.stage === 'in_progress' && !isBrand ? (
                 submittingId === deal.id ? (
                   <View style={styles.submitBox}>
                     <TextInput

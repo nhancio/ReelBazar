@@ -14,9 +14,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { brandsApi, campaignsApi, dealsApi } from '@reelbazaar/api';
 import { useTheme } from '@/context/ThemeContext';
 import { radius, spacing } from '@/theme';
-import type { Brand, Campaign, Deal } from '@reelbazaar/config';
+import type { Brand, Campaign, Deal, SocialPlatform } from '@reelbazaar/config';
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+const PLATFORMS: SocialPlatform[] = ['instagram', 'x', 'linkedin'];
 
 export function BrandHome() {
   const { palette } = useTheme();
@@ -26,7 +27,14 @@ export function BrandHome() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [deals, setDeals] = useState<Deal[]>([]);
   const [brandName, setBrandName] = useState('');
-  const [form, setForm] = useState({ title: '', brief: '', budgetInr: '25000', type: 'activation' as 'activation' | 'product_launch' });
+  const [form, setForm] = useState<{
+    title: string;
+    brief: string;
+    budgetInr: string;
+    type: 'activation' | 'product_launch';
+    niches: string;
+    platforms: SocialPlatform[];
+  }>({ title: '', brief: '', budgetInr: '25000', type: 'activation', niches: '', platforms: ['instagram'] });
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -64,19 +72,31 @@ export function BrandHome() {
     }
   }, [brandName, load]);
 
+  const togglePlatform = useCallback((p: SocialPlatform) => {
+    setForm((f) => {
+      const next = f.platforms.includes(p) ? f.platforms.filter((x) => x !== p) : [...f.platforms, p];
+      return { ...f, platforms: next.length ? next : [p] };
+    });
+  }, []);
+
   const createCampaign = useCallback(async () => {
     if (!form.title.trim() || !form.brief.trim()) return;
     setBusy(true);
     try {
+      const niches = form.niches
+        .split(',')
+        .map((n) => n.trim().toLowerCase())
+        .filter(Boolean);
       await campaignsApi.create({
         title: form.title.trim(),
         brief: form.brief.trim(),
         budgetInr: Number(form.budgetInr) || 0,
         type: form.type,
         status: 'live',
-        platforms: ['instagram'],
+        platforms: form.platforms,
+        niches,
       });
-      setForm({ title: '', brief: '', budgetInr: '25000', type: 'activation' });
+      setForm({ title: '', brief: '', budgetInr: '25000', type: 'activation', niches: '', platforms: ['instagram'] });
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not create campaign');
@@ -206,6 +226,35 @@ export function BrandHome() {
           multiline
           style={[styles.input, styles.multiline, { color: palette.text, borderColor: palette.border, backgroundColor: palette.inputBg }]}
         />
+        <TextInput
+          value={form.niches}
+          onChangeText={(v) => setForm((f) => ({ ...f, niches: v }))}
+          placeholder="Niches (e.g. fashion, beauty)"
+          placeholderTextColor={palette.textMuted}
+          style={[styles.input, { color: palette.text, borderColor: palette.border, backgroundColor: palette.inputBg }]}
+        />
+        <View style={styles.inlineRow}>
+          {PLATFORMS.map((p) => {
+            const active = form.platforms.includes(p);
+            return (
+              <Pressable
+                key={p}
+                onPress={() => togglePlatform(p)}
+                style={[
+                  styles.chip,
+                  {
+                    borderColor: active ? palette.accent : palette.border,
+                    backgroundColor: active ? palette.accentSoft : 'transparent',
+                  },
+                ]}
+              >
+                <Text style={{ color: active ? palette.accent : palette.textMuted, fontSize: 11, fontWeight: '700', textTransform: 'capitalize' }}>
+                  {p}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
         <View style={styles.inlineRow}>
           <TextInput
             value={form.budgetInr}

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { conductorApi } from '@reelbazaar/api';
 import { useTheme } from '@/context/ThemeContext';
+import { formatActionSummary } from '@/lib/conductorFormat';
 import { radius, spacing } from '@/theme';
 import type { ConductorAction } from '@reelbazaar/config';
 
@@ -33,6 +34,38 @@ export default function ConductorScreen() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const { threads } = await conductorApi.threads();
+        const latest = threads[0];
+        if (!latest || cancelled) return;
+        const { messages: saved } = await conductorApi.messages(latest.id);
+        if (cancelled) return;
+        setThreadId(latest.id);
+        setMessages(
+          saved.map((m) => ({
+            role: m.role === 'assistant' ? 'assistant' : 'user',
+            content: m.content,
+          })),
+        );
+      } catch {
+        // Start with an empty chat if thread history is unavailable
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const startNewChat = useCallback(() => {
+    setThreadId(undefined);
+    setMessages([]);
+    setActions([]);
+    setError(null);
+  }, []);
 
   const send = useCallback(async () => {
     const text = input.trim();
@@ -70,11 +103,21 @@ export default function ConductorScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
     >
-      <View style={{ paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.lg }}>
-        <Text style={[styles.title, { color: palette.text }]}>Conductor</Text>
-        <Text style={[styles.subtitle, { color: palette.textSecondary }]}>
-          Same agent, same memory, on web, WhatsApp and LinkedIn.
-        </Text>
+      <View style={[styles.headerRow, { paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.lg }]}>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.title, { color: palette.text }]}>Conductor</Text>
+          <Text style={[styles.subtitle, { color: palette.textSecondary }]}>
+            Same agent, same memory, on web, WhatsApp and LinkedIn.
+          </Text>
+        </View>
+        {messages.length > 0 ? (
+          <Pressable
+            onPress={startNewChat}
+            style={[styles.newButton, { borderColor: palette.border }]}
+          >
+            <Text style={[styles.newButtonText, { color: palette.textSecondary }]}>New</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <ScrollView
@@ -113,27 +156,30 @@ export default function ConductorScreen() {
           </View>
         ) : null}
 
-        {actions.map((action) => (
-          <View key={action.id} style={[styles.actionCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
-            <Text style={[styles.actionKind, { color: palette.textMuted }]}>
-              NEEDS APPROVAL · {action.kind.replace(/_/g, ' ').toUpperCase()}
-            </Text>
-            <Text style={[styles.actionPayload, { color: palette.textSecondary }]} numberOfLines={3}>
-              {JSON.stringify(action.payload)}
-            </Text>
-            <View style={styles.actionRow}>
-              <Pressable onPress={() => void resolve(action, true)} style={[styles.actionButton, { backgroundColor: palette.accent }]}>
-                <Text style={[styles.actionText, { color: palette.textOnAccent }]}>Approve</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => void resolve(action, false)}
-                style={[styles.actionButton, { borderWidth: StyleSheet.hairlineWidth, borderColor: palette.border }]}
-              >
-                <Text style={[styles.actionText, { color: palette.textSecondary }]}>Reject</Text>
-              </Pressable>
+        {actions.map((action) => {
+          const view = formatActionSummary(action);
+          return (
+            <View key={action.id} style={[styles.actionCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
+              <Text style={[styles.actionKind, { color: palette.textMuted }]}>
+                NEEDS APPROVAL · {view.title.toUpperCase()}
+              </Text>
+              <Text style={[styles.actionPayload, { color: palette.textSecondary }]} numberOfLines={3}>
+                {view.detail}
+              </Text>
+              <View style={styles.actionRow}>
+                <Pressable onPress={() => void resolve(action, true)} style={[styles.actionButton, { backgroundColor: palette.accent }]}>
+                  <Text style={[styles.actionText, { color: palette.textOnAccent }]}>{view.approveLabel}</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => void resolve(action, false)}
+                  style={[styles.actionButton, { borderWidth: StyleSheet.hairlineWidth, borderColor: palette.border }]}
+                >
+                  <Text style={[styles.actionText, { color: palette.textSecondary }]}>Dismiss</Text>
+                </Pressable>
+              </View>
             </View>
-          </View>
-        ))}
+          );
+        })}
 
         {error ? <Text style={{ color: palette.danger, fontSize: 13 }}>{error}</Text> : null}
       </ScrollView>
@@ -166,6 +212,9 @@ export default function ConductorScreen() {
 }
 
 const styles = StyleSheet.create({
+  headerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  newButton: { borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: spacing.md, paddingVertical: 6, marginTop: 6 },
+  newButtonText: { fontSize: 12, fontWeight: '700' },
   title: { fontSize: 30, fontWeight: '700' },
   subtitle: { fontSize: 13, marginTop: 4, lineHeight: 19 },
   empty: { fontSize: 14, lineHeight: 21 },

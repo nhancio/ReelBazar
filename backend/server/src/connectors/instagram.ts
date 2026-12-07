@@ -2,7 +2,8 @@ import { fetchPublicProfile } from '../instagramPublicProfile';
 import type { Connector } from './types';
 
 const GRAPH = 'https://graph.facebook.com/v21.0';
-const redirectUri = () => process.env.INSTAGRAM_REDIRECT_URI || 'https://rava.one/myacc';
+const appOrigin = () => (process.env.APP_ORIGIN || 'https://app.rava.one').replace(/\/+$/, '');
+const redirectUri = () => process.env.INSTAGRAM_SOCIAL_REDIRECT_URI || `${appOrigin()}/social/instagram/callback`;
 
 export const instagramConnector: Connector = {
   platform: 'instagram',

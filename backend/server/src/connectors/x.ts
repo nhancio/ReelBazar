@@ -1,7 +1,8 @@
 import crypto from 'node:crypto';
 import { simulateStats, type Connector } from './types';
 
-const redirectUri = () => process.env.X_REDIRECT_URI || 'https://rava.one/social/x/callback';
+const appOrigin = () => (process.env.APP_ORIGIN || 'https://app.rava.one').replace(/\/+$/, '');
+const redirectUri = () => process.env.X_REDIRECT_URI || `${appOrigin()}/social/x/callback`;
 
 export const xConnector: Connector = {
   platform: 'x',

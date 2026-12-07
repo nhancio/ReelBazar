@@ -21,6 +21,7 @@ export default function InfluencerHome() {
   const [docs, setDocs] = useState<ComplianceDoc[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [handles, setHandles] = useState<Record<string, string>>({});
+  const [oauthBusy, setOauthBusy] = useState<string | null>(null);
   const [deliverableUrls, setDeliverableUrls] = useState<Record<string, string>>({});
   const [docForm, setDocForm] = useState<{ kind: string; title: string; fileUrl: string }>({ kind: 'tax_id', title: '', fileUrl: '' });
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +49,24 @@ export default function InfluencerHome() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  async function connectOAuth(platform: string) {
+    setOauthBusy(platform);
+    setError(null);
+    try {
+      const res = await socialApi.authorize(platform);
+      if (res.url) {
+        sessionStorage.setItem(`rava_oauth_state_${platform}`, res.state);
+        window.location.href = res.url;
+        return;
+      }
+      setError(`OAuth for ${platform} is not configured on the server yet — enter your handle below to link manually.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not start OAuth');
+    } finally {
+      setOauthBusy(null);
+    }
+  }
 
   async function connect(platform: string) {
     const handle = handles[platform]?.trim();
@@ -172,11 +191,19 @@ export default function InfluencerHome() {
                             style={{ borderColor: theme.border }}
                           />
                           <button
+                            onClick={() => void connectOAuth(platform)}
+                            disabled={oauthBusy === platform}
+                            className="rounded-full border px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+                            style={{ borderColor: theme.border }}
+                          >
+                            {oauthBusy === platform ? '…' : 'OAuth'}
+                          </button>
+                          <button
                             onClick={() => void connect(platform)}
                             className="rounded-full px-3.5 py-1.5 text-xs font-semibold"
                             style={{ backgroundColor: theme.accent, color: theme.accentInk }}
                           >
-                            Connect
+                            Link
                           </button>
                         </>
                       )}

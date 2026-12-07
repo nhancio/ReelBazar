@@ -1,6 +1,7 @@
 import { simulateStats, type Connector } from './types';
 
-const redirectUri = () => process.env.LINKEDIN_REDIRECT_URI || 'https://rava.one/social/linkedin/callback';
+const appOrigin = () => (process.env.APP_ORIGIN || 'https://app.rava.one').replace(/\/+$/, '');
+const redirectUri = () => process.env.LINKEDIN_REDIRECT_URI || `${appOrigin()}/social/linkedin/callback`;
 
 export const linkedinConnector: Connector = {
   platform: 'linkedin',

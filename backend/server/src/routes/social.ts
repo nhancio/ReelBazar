@@ -64,6 +64,9 @@ socialRouter.post('/:platform/callback', authMiddleware, requireRegistered, asyn
     const code = typeof req.body?.code === 'string' ? req.body.code : '';
     const state = typeof req.body?.state === 'string' ? req.body.state : '';
     if (!code || !state) return res.status(400).json({ message: 'code and state are required' });
+    if (!state.startsWith(`${req.user!.id}.`)) {
+      return res.status(400).json({ message: 'OAuth state does not match your session' });
+    }
 
     const { accessToken, refreshToken, handle } = await connector.exchangeCode(code, state);
     const stats = await connector.fetchStats(accessToken, handle);

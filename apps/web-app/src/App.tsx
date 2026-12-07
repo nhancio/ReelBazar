@@ -18,6 +18,7 @@ import BrandMatchesPage from './pages/BrandMatchesPage';
 import InfluencerSearchPage from './pages/InfluencerSearchPage';
 import BrandPerformancePage from './pages/BrandPerformancePage';
 import PayoutsPage from './pages/PayoutsPage';
+import SocialCallbackPage from './pages/SocialCallbackPage';
 import InfluencerHome from './spaces/influencer/InfluencerHome';
 import BrandHome from './spaces/brand/BrandHome';
 
@@ -64,6 +65,7 @@ export default function App() {
         <Routes>
           <Route path="/onboarding" element={needsOnboarding ? <OnboardingPage /> : <Navigate to={home} replace />} />
           <Route path="/onboarding/role" element={<OnboardingRolePage />} />
+          <Route path="/social/:platform/callback" element={<SocialCallbackPage />} />
           <Route
             path="/influencer"
             element={needsRoleOnboarding ? <Navigate to="/onboarding/role" replace /> : role === 'influencer' ? <InfluencerHome /> : <Navigate to="/brand" replace />}
