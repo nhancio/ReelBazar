@@ -357,6 +357,7 @@ export interface Deal {
   stage: DealStage;
   amountInr: number;
   deliverables: string[];
+  deliverableUrl?: string | null;
   deadline?: string | null;
   notes?: string | null;
   updatedAt: string;

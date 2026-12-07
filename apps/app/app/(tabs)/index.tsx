@@ -15,6 +15,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { conductorApi, dealsApi, ledgerApi, socialApi } from '@reelbazaar/api';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
+import { BrandHome } from '@/components/brand/BrandHome';
 import { radius, spacing } from '@/theme';
 import type { ConductorAction, Deal } from '@reelbazaar/config';
 
@@ -31,7 +32,14 @@ const stageLabel: Record<string, string> = {
   declined: 'Declined',
 };
 
-export default function CreatorHomeScreen() {
+/** One Home route, two apps: brands get the launch room, creators get the studio. */
+export default function HomeScreen() {
+  const { user } = useAuth();
+  const isBrand = user?.role === 'brand' || user?.persona === 'Brand';
+  return isBrand ? <BrandHome /> : <CreatorHome />;
+}
+
+function CreatorHome() {
   const { user } = useAuth();
   const { palette } = useTheme();
   const insets = useSafeAreaInsets();

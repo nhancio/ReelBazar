@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dealsApi } from '@reelbazaar/api';
+import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { radius, spacing } from '@/theme';
 import type { Deal } from '@reelbazaar/config';
@@ -37,7 +38,9 @@ const stageColor = (stage: string, palette: ReturnType<typeof useTheme>['palette
 
 export default function CreatorDealsScreen() {
   const { palette } = useTheme();
+  const { user } = useAuth();
   const insets = useSafeAreaInsets();
+  const isBrand = user?.role === 'brand' || user?.persona === 'Brand';
 
   const [deals, setDeals] = useState<Deal[]>([]);
   const [loading, setLoading] = useState(true);
@@ -138,7 +141,7 @@ export default function CreatorDealsScreen() {
                 {deal.deliverables?.length ?? 0} deliverables
               </Text>
 
-              {deal.stage === 'invited' ? (
+              {deal.stage === 'invited' && !isBrand ? (
                 <View style={styles.actions}>
                   <Pressable
                     disabled={busyId === deal.id}
@@ -157,13 +160,42 @@ export default function CreatorDealsScreen() {
                 </View>
               ) : null}
 
-              {deal.stage === 'accepted' ? (
+              {deal.stage === 'accepted' && !isBrand ? (
                 <Pressable
                   disabled={busyId === deal.id}
                   onPress={() => void move(deal, 'in_progress')}
                   style={[styles.button, styles.wide, { backgroundColor: palette.accent }]}
                 >
                   <Text style={[styles.buttonText, { color: palette.textOnAccent }]}>Start work</Text>
+                </Pressable>
+              ) : null}
+
+              {deal.stage === 'submitted' && isBrand ? (
+                <View style={styles.actions}>
+                  <Pressable
+                    disabled={busyId === deal.id}
+                    onPress={() => void move(deal, 'approved')}
+                    style={[styles.button, { backgroundColor: palette.accent }]}
+                  >
+                    <Text style={[styles.buttonText, { color: palette.textOnAccent }]}>Approve</Text>
+                  </Pressable>
+                  <Pressable
+                    disabled={busyId === deal.id}
+                    onPress={() => void move(deal, 'in_progress')}
+                    style={[styles.button, styles.ghost, { borderColor: palette.border }]}
+                  >
+                    <Text style={[styles.buttonText, { color: palette.textSecondary }]}>Changes</Text>
+                  </Pressable>
+                </View>
+              ) : null}
+
+              {deal.stage === 'approved' && isBrand ? (
+                <Pressable
+                  disabled={busyId === deal.id}
+                  onPress={() => void move(deal, 'paid')}
+                  style={[styles.button, styles.wide, { backgroundColor: palette.accent }]}
+                >
+                  <Text style={[styles.buttonText, { color: palette.textOnAccent }]}>Mark paid</Text>
                 </Pressable>
               ) : null}
 
