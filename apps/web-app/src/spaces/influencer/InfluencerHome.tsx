@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { campaignsApi, complianceApi, dealsApi, ledgerApi, socialApi } from '@reelbazaar/api';
 import { Metric, StatusPill } from '@reelbazaar/ui';
 import { useRole } from '../../context/RoleContext';
@@ -102,13 +102,27 @@ export default function InfluencerHome() {
               Deals, money and compliance, with Conductor keeping watch.
             </p>
           </div>
-          <button
-            onClick={() => void load()}
-            className="rounded-full border px-4 py-2 text-xs font-semibold"
-            style={{ borderColor: theme.border }}
-          >
-            Refresh
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/payouts" className="rounded-full border px-3.5 py-2 text-xs font-semibold" style={{ borderColor: theme.border }}>
+              Payouts
+            </Link>
+            <Link to="/reels" className="rounded-full border px-3.5 py-2 text-xs font-semibold" style={{ borderColor: theme.border }}>
+              Reels
+            </Link>
+            <Link to="/discover" className="rounded-full border px-3.5 py-2 text-xs font-semibold" style={{ borderColor: theme.border }}>
+              Discover
+            </Link>
+            <Link to="/profile" className="rounded-full border px-3.5 py-2 text-xs font-semibold" style={{ borderColor: theme.border }}>
+              Profile
+            </Link>
+            <button
+              onClick={() => void load()}
+              className="rounded-full border px-3.5 py-2 text-xs font-semibold"
+              style={{ borderColor: theme.border }}
+            >
+              Refresh
+            </button>
+          </div>
         </header>
 
         {error ? (

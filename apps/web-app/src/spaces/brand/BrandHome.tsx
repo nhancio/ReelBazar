@@ -1,18 +1,40 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { brandsApi, campaignsApi, creatorsApi, dealsApi } from '@reelbazaar/api';
 import { Metric, StatusPill } from '@reelbazaar/ui';
 import { useRole } from '../../context/RoleContext';
 import ConductorPanel from '../../components/ConductorPanel';
 import ApprovalInbox from '../../components/ApprovalInbox';
-import type { Brand, Campaign, Deal } from '@reelbazaar/config';
+import type { Brand, Campaign, Deal, SocialPlatform } from '@reelbazaar/config';
 import type { CreatorMatch } from '@reelbazaar/api';
+
+const PLATFORMS: SocialPlatform[] = ['instagram', 'x', 'linkedin'];
 
 export default function BrandHome() {
   const { theme } = useRole();
   const [brand, setBrand] = useState<Brand | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [brandForm, setBrandForm] = useState({ name: '', industry: '' });
+  const [savingBrand, setSavingBrand] = useState(false);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [deals, setDeals] = useState<Deal[]>([]);
-  const [form, setForm] = useState({ title: '', brief: '', budgetInr: 25000, type: 'activation' });
+  const [form, setForm] = useState<{
+    title: string;
+    brief: string;
+    budgetInr: number;
+    type: string;
+    niches: string;
+    platforms: SocialPlatform[];
+    endDate: string;
+  }>({
+    title: '',
+    brief: '',
+    budgetInr: 25000,
+    type: 'activation',
+    niches: '',
+    platforms: ['instagram'],
+    endDate: '',
+  });
   const [creating, setCreating] = useState(false);
   const [matches, setMatches] = useState<Record<string, CreatorMatch[]>>({});
   const [matchBusy, setMatchBusy] = useState<string | null>(null);
@@ -27,6 +49,8 @@ export default function BrandHome() {
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load your workspace');
+    } finally {
+      setLoaded(true);
     }
   }, []);
 
@@ -34,13 +58,52 @@ export default function BrandHome() {
     void load();
   }, [load]);
 
+  async function createBrand() {
+    if (!brandForm.name.trim()) return;
+    setSavingBrand(true);
+    setError(null);
+    try {
+      await brandsApi.create({
+        name: brandForm.name.trim(),
+        ...(brandForm.industry.trim() ? { industry: brandForm.industry.trim() } : {}),
+      });
+      setBrandForm({ name: '', industry: '' });
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not create brand profile');
+    } finally {
+      setSavingBrand(false);
+    }
+  }
+
+  function togglePlatform(p: SocialPlatform) {
+    setForm((f) => {
+      const exists = f.platforms.includes(p);
+      const next = exists ? f.platforms.filter((x) => x !== p) : [...f.platforms, p];
+      return { ...f, platforms: next.length ? next : [p] };
+    });
+  }
+
   async function createCampaign() {
     if (!form.title.trim() || !form.brief.trim()) return;
     setCreating(true);
     setError(null);
     try {
-      await campaignsApi.create({ ...form, status: 'live', platforms: ['instagram'] });
-      setForm({ title: '', brief: '', budgetInr: 25000, type: 'activation' });
+      const niches = form.niches
+        .split(',')
+        .map((n) => n.trim().toLowerCase())
+        .filter(Boolean);
+      await campaignsApi.create({
+        title: form.title.trim(),
+        brief: form.brief.trim(),
+        budgetInr: form.budgetInr,
+        type: form.type,
+        status: 'live',
+        platforms: form.platforms,
+        niches,
+        ...(form.endDate ? { endDate: new Date(form.endDate).toISOString() } : {}),
+      });
+      setForm({ title: '', brief: '', budgetInr: 25000, type: 'activation', niches: '', platforms: ['instagram'], endDate: '' });
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not create campaign');
@@ -99,13 +162,27 @@ export default function BrandHome() {
               Launch activations, brief creators, approve work and pay, all in one place.
             </p>
           </div>
-          <button
-            onClick={() => void load()}
-            className="rounded-full border px-4 py-2 text-xs font-semibold"
-            style={{ borderColor: theme.border }}
-          >
-            Refresh
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/reels" className="rounded-full border px-3.5 py-2 text-xs font-semibold" style={{ borderColor: theme.border }}>
+              Reels
+            </Link>
+            <Link to="/discover" className="rounded-full border px-3.5 py-2 text-xs font-semibold" style={{ borderColor: theme.border }}>
+              Discover
+            </Link>
+            <Link to="/brand/performance" className="rounded-full border px-3.5 py-2 text-xs font-semibold" style={{ borderColor: theme.border }}>
+              Performance
+            </Link>
+            <Link to="/profile" className="rounded-full border px-3.5 py-2 text-xs font-semibold" style={{ borderColor: theme.border }}>
+              Profile
+            </Link>
+            <button
+              onClick={() => void load()}
+              className="rounded-full border px-3.5 py-2 text-xs font-semibold"
+              style={{ borderColor: theme.border }}
+            >
+              Refresh
+            </button>
+          </div>
         </header>
 
         {error ? (
@@ -121,6 +198,41 @@ export default function BrandHome() {
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
           <div className="space-y-6">
+            {loaded && !brand ? (
+              <section className="rounded-3xl border p-5" style={{ borderColor: theme.border }}>
+                <h2 className="text-lg" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
+                  Set up your brand profile
+                </h2>
+                <p className="mt-1 text-xs" style={{ color: theme.muted }}>
+                  Create your brand workspace once so you can launch campaigns and invite creators.
+                </p>
+                <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+                  <input
+                    value={brandForm.name}
+                    onChange={(e) => setBrandForm((f) => ({ ...f, name: e.target.value }))}
+                    placeholder="Brand name"
+                    className="rounded-2xl border bg-transparent px-4 py-2.5 text-sm outline-none"
+                    style={{ borderColor: theme.border }}
+                  />
+                  <input
+                    value={brandForm.industry}
+                    onChange={(e) => setBrandForm((f) => ({ ...f, industry: e.target.value }))}
+                    placeholder="Industry (optional)"
+                    className="rounded-2xl border bg-transparent px-4 py-2.5 text-sm outline-none"
+                    style={{ borderColor: theme.border }}
+                  />
+                  <button
+                    onClick={() => void createBrand()}
+                    disabled={savingBrand || !brandForm.name.trim()}
+                    className="rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
+                    style={{ backgroundColor: theme.accent, color: theme.accentInk }}
+                  >
+                    {savingBrand ? 'Saving…' : 'Create brand'}
+                  </button>
+                </div>
+              </section>
+            ) : null}
+
             <section className="rounded-3xl border p-5" style={{ borderColor: theme.border }}>
               <h2 className="text-lg" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
                 New campaign
@@ -141,6 +253,44 @@ export default function BrandHome() {
                   className="resize-none rounded-2xl border bg-transparent px-4 py-2.5 text-sm outline-none"
                   style={{ borderColor: theme.border }}
                 />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <input
+                    value={form.niches}
+                    onChange={(e) => setForm((f) => ({ ...f, niches: e.target.value }))}
+                    placeholder="Niches (e.g. fashion, beauty)"
+                    aria-label="Campaign niches"
+                    className="rounded-2xl border bg-transparent px-4 py-2.5 text-sm outline-none"
+                    style={{ borderColor: theme.border }}
+                  />
+                  <input
+                    type="date"
+                    value={form.endDate}
+                    onChange={(e) => setForm((f) => ({ ...f, endDate: e.target.value }))}
+                    aria-label="Campaign deadline"
+                    className="rounded-2xl border bg-transparent px-4 py-2.5 text-sm outline-none"
+                    style={{ borderColor: theme.border, color: theme.ink }}
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {PLATFORMS.map((p) => {
+                    const active = form.platforms.includes(p);
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => togglePlatform(p)}
+                        className="rounded-full border px-3 py-1 text-xs font-semibold capitalize"
+                        style={
+                          active
+                            ? { backgroundColor: theme.accent, color: theme.accentInk, borderColor: theme.accent }
+                            : { borderColor: theme.border, color: theme.muted }
+                        }
+                      >
+                        {p}
+                      </button>
+                    );
+                  })}
+                </div>
                 <div className="flex flex-wrap gap-3">
                   <input
                     type="number"
@@ -162,7 +312,7 @@ export default function BrandHome() {
                   </select>
                   <button
                     onClick={() => void createCampaign()}
-                    disabled={creating}
+                    disabled={creating || (loaded && !brand)}
                     className="ml-auto rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
                     style={{ backgroundColor: theme.accent, color: theme.accentInk }}
                   >
@@ -260,6 +410,16 @@ export default function BrandHome() {
                       <p className="mt-1 text-xs" style={{ color: theme.muted }}>
                         Creator {deal.influencerUid.slice(0, 8)}… · updated {new Date(deal.updatedAt).toLocaleDateString()}
                       </p>
+                      {deal.deliverableUrl ? (
+                        <a
+                          href={deal.deliverableUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2 inline-block text-xs underline opacity-85 hover:opacity-100"
+                        >
+                          View deliverable →
+                        </a>
+                      ) : null}
                       {deal.stage === 'submitted' ? (
                         <div className="mt-3 flex gap-2">
                           <button
