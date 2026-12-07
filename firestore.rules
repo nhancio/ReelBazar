@@ -195,6 +195,76 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // ---------- Super-app: backend (Admin SDK) owns writes ----------
+    // The Rava web app talks to the Express API for all of these; clients never
+    // need direct writes, and money/token collections are never client-readable.
+    match /brands/{brandId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /brandMembers/{memberId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /campaigns/{campaignId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /deals/{dealId} {
+      allow read: if signedIn() && resource.data.influencerUid == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /ledger/{entryId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /complianceDocs/{docId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    // OAuth tokens live here (encrypted). Never readable from a client.
+    match /socialAccounts/{accountId} {
+      allow read, write: if false;
+    }
+
+    match /conductorMemory/{uid}/{document=**} {
+      allow read, write: if false;
+    }
+
+    match /conductorThreads/{threadId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+      match /messages/{messageId} {
+        allow read: if signedIn()
+          && get(/databases/$(database)/documents/conductorThreads/$(threadId)).data.uid == request.auth.uid;
+        allow write: if false;
+      }
+    }
+
+    match /conductorActions/{actionId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /whatsappLinks/{phoneNumber} {
+      allow read, write: if false;
+    }
+
+    match /outreachDrafts/{draftId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /outbox/{messageId} {
+      allow read, write: if false;
+    }
+
     // Deny everything not matched above.
     match /{document=**} {
       allow read, write: if false;

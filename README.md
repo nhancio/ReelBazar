@@ -1,187 +1,100 @@
-# Rava - Fashion PR Reels Platform
+# Rava — Influencer & Brand Super App
 
-A full-stack monorepo platform (**Rava**) where influencers upload reels promoting fashion products, users scroll a fashion-only reels feed, and brands connect with influencers for collaborations.
+Rava is a two-sided platform where **influencers** run their creator business and **brands** launch
+activations and product campaigns, with **Conductor** — one proactive AI agent that shares a unified
+memory across web, WhatsApp and LinkedIn.
+
+## Two personas, one login
+
+- **Influencer space** (`/influencer`): connect Instagram / X / LinkedIn, discover brand deals,
+  track earnings and request payouts, keep a compliance vault (tax IDs, contracts, #ad disclosures),
+  and let Conductor automate follow-ups.
+- **Brand space** (`/brand`): create the brand profile, launch campaigns (activations and product
+  launches), invite creators, review deliverables, approve and pay.
+
+Role is stored on the user document (`role: "influencer" | "brand"`); legacy accounts with
+`persona: "Brand"` are treated as brands.
+
+## Conductor
+
+One agent core (`backend/server/src/conductor/`) used by every surface:
+
+- `llm.ts` — Gemini adapter (REST, no SDK).
+- `memory.ts` — per-user facts in `conductorMemory`, injected into every turn.
+- `tools.ts` — tool registry; consequential tools become approval requests, never direct actions.
+- `agent.ts` — the loop: context → model → read-only tools inline → propose consequential actions.
+- `triggers.ts` + `scheduler.ts` — proactive checks (deadlines, matching campaigns, compliance
+  expiry) that file actions into the approval inbox, idempotent across restarts.
+- Channels: web chat (`/api/v1/conductor/*`) and WhatsApp (`/api/v1/whatsapp/webhook`), plus a
+  dev-only simulator (`POST /api/v1/whatsapp/simulate`).
 
 ## Tech Stack
 
-- **Monorepo**: Turborepo
-- **Backend**: Node.js + Express + Firebase Admin (Firestore + Storage + Auth)
-- **Database**: Firebase Firestore
-- **File Storage**: Firebase Storage
-- **Web App**: React + Vite (PWA) + Tailwind CSS
-- **Landing Page**: Next.js + Tailwind CSS
-- **Mobile App**: React Native CLI (no Expo)
-- **Auth**: Firebase Authentication
-- **Mobile Deployment**: Capacitor (Android + iOS)
-- **API Client**: Native `fetch` (no Axios)
+- **Monorepo**: Turborepo + npm workspaces
+- **Backend**: Node.js + Express + Firebase Admin (Firestore, Storage, Auth)
+- **Web app**: React + Vite + Tailwind (PWA)
+- **Landing page**: Next.js
+- **Mobile**: Expo (`apps/app`)
+- **Database/Storage/Auth**: Firebase (project `reelbaazar`)
+- **Payments**: Razorpay (+ RazorpayX payouts)
+- **Agent**: Google Gemini
 
 ## Project Structure
 
 ```
-ReelBazzar/   # product name: Rava
+Rava/
 ├── apps/
-│   ├── web-app/          # PWA (React + Vite + Tailwind)
-│   ├── landing-page/     # Marketing site (Next.js)
-│   └── mobile-app/       # React Native CLI app
+│   ├── web-app/          # PWA: persona spaces + Conductor
+│   ├── landing-page/     # Marketing site
+│   └── app/              # Expo mobile app
 ├── packages/
-│   ├── ui/               # Shared React UI components
-│   ├── config/           # Shared types, constants, Firebase config
-│   └── api/              # API client using native fetch
+│   ├── ui/               # Design tokens + shared components
+│   ├── config/           # Shared types (domain model) + Firebase config
+│   └── api/              # fetch-based API client
 ├── backend/
-│   └── server/           # Express + Firebase Admin
-├── turbo.json
-└── package.json
+│   └── server/           # Express + Firebase Admin + Conductor
+└── docs/superpowers/     # Specs and implementation plans
 ```
-
-## Firestore Collections
-
-```
-users/              → User profiles (influencers, viewers, brands)
-reels/              → Fashion reels with product links
-reelLikes/          → Like records (doc ID: userId_reelId)
-reelSaves/          → Save records (doc ID: userId_reelId)
-reelViews/          → View records (doc ID: userId_reelId)
-collaborations/     → Brand-influencer matches (doc ID: brandId_influencerId)
-```
-
-## Prerequisites
-
-- Node.js >= 18
-- Firebase project with:
-  - Authentication (Email/Password + Google sign-in)
-  - Firestore Database
-  - Storage
-- For mobile: Xcode (iOS) / Android Studio (Android)
 
 ## Setup
 
-### 1. Clone & Install
-
 ```bash
-git clone <repo-url>
-cd ReelBazzar
 npm install
-```
 
-### 2. Firebase Setup
-
-1. Create a Firebase project at https://console.firebase.google.com
-2. Enable **Authentication** → Email/Password and Google sign-in
-3. Create **Firestore Database** (start in test mode for development)
-4. Enable **Storage**
-5. Go to Project Settings → Service Accounts → Generate new private key
-6. Save the JSON file as `backend/server/serviceAccountKey.json`
-
-```bash
 # Backend env
 cp backend/server/.env.example backend/server/.env
-# Set FIREBASE_PROJECT_ID and FIREBASE_STORAGE_BUCKET
+# Firebase Admin credentials + GEMINI_API_KEY + TOKEN_ENCRYPTION_KEY
 
-# Web App env
+# Web app env
 cp apps/web-app/.env.example apps/web-app/.env
-# Fill in VITE_FIREBASE_* values from Firebase console → Web app config
 ```
 
-### 3. Seed Demo Data (optional)
-
-```bash
-npm run db:seed
-```
-
-### 4. Run Development Servers
-
-```bash
-# From root - runs all apps
-npm run dev
-
-# Or individually:
-npm run dev:backend    # Backend on :4000
-npm run dev:web        # Web app on :3000
-npm run dev:landing    # Landing page on :3001
-```
-
-## Run Commands
+## Run
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Start all apps in development |
-| `npm run dev:backend` | Start backend server only |
-| `npm run dev:web` | Start web app only |
-| `npm run dev:landing` | Start landing page only |
-| `npm run build` | Build all apps |
-| `npm run db:seed` | Seed Firestore with demo data |
+| `npm run dev` | Start all apps |
+| `npm run dev:backend` | Backend on :4000 |
+| `npm run dev:web` | Web app on :3000 |
+| `npm run dev:landing` | Landing on :3001 |
 
-## Mobile App (Capacitor)
+## Test
 
 ```bash
-cd apps/web-app
-npm run build
-npx cap add android
-npx cap add ios
-npx cap sync
-npx cap open android  # Opens Android Studio
-npx cap open ios      # Opens Xcode
+cd backend/server && npm test        # node:test via tsx
+cd apps/web-app && npm run build      # typecheck + production build
+cd apps/landing-page && npm run build
 ```
 
-## Mobile App (React Native)
+## Key API Surfaces (`/api/v1`)
 
-```bash
-cd apps/mobile-app
-npm install
-# iOS
-cd ios && pod install && cd ..
-npx react-native run-ios
-# Android
-npx react-native run-android
-```
+- `auth`, `users`, `brands`, `campaigns`, `deals`, `ledger`, `compliance`, `social`
+- `conductor` (chat, threads, actions approve/reject)
+- `whatsapp` (webhook + dev simulator)
+- legacy: `reels`, `products`, `orders`, `payouts`, `instagram`
 
-## API Endpoints
+## Env Vars
 
-### Auth
-- `POST /api/v1/auth/register` - Register new user
-- `GET /api/v1/auth/me` - Get current user
-- `PATCH /api/v1/auth/me` - Update profile
-
-### Reels
-- `GET /api/v1/reels` - Get feed (`?category=Men&cursor=...&limit=10`)
-- `GET /api/v1/reels/:id` - Get single reel
-- `GET /api/v1/reels/user/:userId` - Get user's reels
-- `POST /api/v1/reels/upload` - Upload reel (multipart → Firebase Storage)
-- `POST /api/v1/reels/:id/like` - Toggle like
-- `POST /api/v1/reels/:id/save` - Toggle save
-- `POST /api/v1/reels/:id/view` - Record view
-- `DELETE /api/v1/reels/:id` - Delete reel (also deletes from Storage)
-
-### Users
-- `GET /api/v1/users/search?q=query` - Search users
-- `GET /api/v1/users/:id` - Get user profile
-
-### Collaborations
-- `GET /api/v1/collaborations/suggestions` - AI-powered suggestions
-- `GET /api/v1/collaborations` - Get my collaborations
-- `PATCH /api/v1/collaborations/:id` - Accept/decline
-
-### Upload
-- `POST /api/v1/upload/avatar` - Upload avatar to Firebase Storage
-
-## User Types
-
-1. **Influencer** - Creates reels, collaborates with brands
-2. **Viewer** - Browses and shops fashion trends
-3. **Brand** - Promotes products, finds influencers
-
-## AI Matching
-
-Brands and influencers are matched based on:
-- Category overlap (gender/product fit)
-- Age group relevance
-- Gender alignment
-
-Scores are calculated (0-100) and top matches are surfaced as "Suggested Collaborations".
-
-## Environment Variables
-
-See `.env.example` files in:
-- `backend/server/.env.example`
-- `apps/web-app/.env.example`
-- Root `.env.example`
+See `backend/server/.env.example` for the full list: Firebase Admin, Gemini, WhatsApp Cloud API,
+X/LinkedIn OAuth apps, Razorpay/RazorpayX, Resend email, token encryption and the Conductor
+scheduler. Everything external runs behind a simulator until its credentials exist.
