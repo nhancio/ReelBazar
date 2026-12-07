@@ -301,3 +301,100 @@ export interface Collaboration {
 
 export const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 export const SUPPORTED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
+
+// ---- Super-app domain (Rava 2.0) ----
+
+export type Role = 'influencer' | 'brand';
+export type SocialPlatform = 'instagram' | 'x' | 'linkedin';
+export type ConductorChannel = 'web' | 'whatsapp';
+
+export interface Brand {
+  id: string;
+  name: string;
+  logoUrl?: string | null;
+  industry?: string | null;
+  website?: string | null;
+  about?: string | null;
+  ownerUid: string;
+  createdAt: string;
+}
+
+export type CampaignStatus = 'draft' | 'live' | 'paused' | 'closed';
+export type CampaignType = 'activation' | 'product_launch';
+
+export interface Campaign {
+  id: string;
+  brandId: string;
+  title: string;
+  brief: string;
+  type: CampaignType;
+  budgetInr: number;
+  deliverables: string[];
+  startDate?: string | null;
+  endDate?: string | null;
+  niches: string[];
+  platforms: SocialPlatform[];
+  status: CampaignStatus;
+  createdAt: string;
+}
+
+export type DealStage =
+  | 'invited'
+  | 'negotiating'
+  | 'accepted'
+  | 'in_progress'
+  | 'submitted'
+  | 'approved'
+  | 'paid'
+  | 'declined';
+
+export interface Deal {
+  id: string;
+  campaignId: string;
+  brandId: string;
+  influencerUid: string;
+  stage: DealStage;
+  amountInr: number;
+  deliverables: string[];
+  deadline?: string | null;
+  notes?: string | null;
+  updatedAt: string;
+}
+
+export type LedgerState = 'pending' | 'available' | 'paid';
+
+export interface LedgerEntry {
+  id: string;
+  uid: string;
+  dealId?: string | null;
+  type: 'earning' | 'payout' | 'fee';
+  amountInr: number;
+  state: LedgerState;
+  razorpayRef?: string | null;
+  createdAt: string;
+}
+
+export type ComplianceKind = 'tax_id' | 'contract' | 'disclosure' | 'other';
+export type ComplianceStatus = 'missing' | 'submitted' | 'verified';
+
+export interface ComplianceDoc {
+  id: string;
+  uid: string;
+  kind: ComplianceKind;
+  title: string;
+  fileUrl?: string | null;
+  status: ComplianceStatus;
+  expiresAt?: string | null;
+}
+
+export type ConductorActionStatus = 'proposed' | 'approved' | 'executed' | 'rejected' | 'failed';
+
+export interface ConductorAction {
+  id: string;
+  uid: string;
+  kind: string;
+  payload: Record<string, unknown>;
+  status: ConductorActionStatus;
+  result?: unknown;
+  createdAt: string;
+}
