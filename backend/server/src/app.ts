@@ -25,6 +25,7 @@ import { complianceRouter } from './routes/compliance';
 import { socialRouter } from './routes/social';
 import { conductorRouter } from './routes/conductor';
 import { whatsappRouter } from './routes/whatsapp';
+import { linkedinRouter } from './routes/linkedin';
 import { isProductionRuntime } from './orderLogic';
 
 initFirebaseAdmin();
@@ -240,6 +241,7 @@ apiRouter.use('/compliance', complianceRouter);
 apiRouter.use('/social', socialRouter);
 apiRouter.use('/conductor', conductorRouter);
 apiRouter.use('/whatsapp', whatsappRouter);
+apiRouter.use('/linkedin', linkedinRouter);
 
 apiRouter.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

@@ -307,7 +307,7 @@ export const SUPPORTED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktim
 
 export type Role = 'influencer' | 'brand';
 export type SocialPlatform = 'instagram' | 'x' | 'linkedin';
-export type ConductorChannel = 'web' | 'whatsapp';
+export type ConductorChannel = 'web' | 'whatsapp' | 'linkedin';
 
 export interface Brand {
   id: string;
