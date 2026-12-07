@@ -29,7 +29,7 @@
   "hosting": [
     {
       "site": "reelbaazar",
-      "public": "apps/app/dist",
+      "public": "apps/web-app/dist",
       "ignore": [
         "firebase.json",
         "**/.*",
@@ -142,35 +142,6 @@
             "functionId": "api",
             "region": "us-central1"
           }
-        }
-      ]
-    },
-    {
-      "site": "rava-web",
-      "public": "apps/web-app/dist",
-      "ignore": [
-        "firebase.json",
-        "**/.*",
-        "**/node_modules/**"
-      ],
-      "rewrites": [
-        {
-          "source": "/api",
-          "function": {
-            "functionId": "api",
-            "region": "us-central1"
-          }
-        },
-        {
-          "source": "/api/**",
-          "function": {
-            "functionId": "api",
-            "region": "us-central1"
-          }
-        },
-        {
-          "source": "**",
-          "destination": "/index.html"
         }
       ]
     }

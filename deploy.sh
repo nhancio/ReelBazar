@@ -220,7 +220,6 @@ BUILD_ONLY=0
 FIREBASE_PROJECT="${FIREBASE_PROJECT:-reelbaazar}"
 FIREBASE_ONLY="hosting"
 LANDING_SITE_ID="reelbaazar-landing"
-WEB_SITE_ID="rava-web"
 FUNCTION_ENV_BACKUP_DIR=""
 COMMIT_MSG=""
 
@@ -650,15 +649,12 @@ ensure_hosting_sites() {
     return 0
   fi
 
-  local site
-  for site in "$LANDING_SITE_ID" "$WEB_SITE_ID"; do
-    echo "==> Ensuring Firebase Hosting site exists: $site"
-    if [[ -n "${FIREBASE_TOKEN:-}" ]]; then
-      firebase_cmd hosting:sites:create "$site" --project "$FIREBASE_PROJECT" --non-interactive --token "$FIREBASE_TOKEN" >/dev/null 2>&1 || true
-    else
-      firebase_cmd hosting:sites:create "$site" --project "$FIREBASE_PROJECT" >/dev/null 2>&1 || true
-    fi
-  done
+  echo "==> Ensuring Firebase Hosting site exists: $LANDING_SITE_ID"
+  if [[ -n "${FIREBASE_TOKEN:-}" ]]; then
+    firebase_cmd hosting:sites:create "$LANDING_SITE_ID" --project "$FIREBASE_PROJECT" --non-interactive --token "$FIREBASE_TOKEN" >/dev/null 2>&1 || true
+  else
+    firebase_cmd hosting:sites:create "$LANDING_SITE_ID" --project "$FIREBASE_PROJECT" >/dev/null 2>&1 || true
+  fi
 }
 
 firebase_deploy_with_retry() {
@@ -717,7 +713,7 @@ echo "    • Expo OTA: branch '$EAS_PROFILE' (Android & iOS)"
 echo "    • Android:  EAS Build ($EAS_PROFILE)"
 echo "    • iOS:      EAS Build ($EAS_PROFILE)"
 if [[ "$DEPLOY_FIREBASE" -eq 1 && "$BUILD_ONLY" -eq 0 ]]; then
-  echo "    • Firebase: $FIREBASE_ONLY (app, landing, web hosting; functions)"
+  echo "    • Firebase: $FIREBASE_ONLY (web app, landing; functions)"
 fi
 if [[ "$DO_RULES" -eq 1 && "$BUILD_ONLY" -eq 0 ]]; then
   echo "    • Rules:    firestore rules/indexes + storage rules"
