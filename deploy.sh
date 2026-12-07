@@ -20,7 +20,9 @@
 #   ./deploy.sh --wait                        Wait for EAS cloud builds to finish
 #   ./deploy.sh --submit                      Also run eas submit for Android & iOS
 #   ./deploy.sh --sync-env                    Sync EXPO_PUBLIC_* from apps/app/.env to EAS before deploy
-#   ./deploy.sh --with-firebase               Also build & deploy Firebase Hosting + Functions
+#   ./deploy.sh --with-firebase               Also build & deploy Firebase Hosting (app, landing, web) + Functions
+#   ./deploy.sh --all                         Everything: Git + Expo (Android & iOS) + Hosting + Functions + Rules
+#   ./deploy.sh --rules                       Also deploy Firestore rules/indexes + Storage rules
 #   ./deploy.sh --no-expo                     Skip Expo deploy (Git + Firebase only)
 #   ./deploy.sh --no-push                     Skip Git push
 #   ./deploy.sh --help                        Show usage help
@@ -97,7 +99,7 @@ _sync_merge() {
 }
 
 sync_branches_into_main() {
-  local arg ref start start_ref before tries _SYNC_TOKEN=""
+  local arg ref start start_ref before tries _SYNC_TOKEN="" tree="" main_tree=""
   for arg in "$@"; do
     case "$arg" in -h|--help|--dry-run|--no-git|--no-push|--skip-push|--deploy-only) return 0 ;; esac
   done
@@ -129,13 +131,39 @@ sync_branches_into_main() {
   git diff --cached --quiet || git commit -q -m "chore: commit pending changes before deploy" || return 1
   start_ref="$(git symbolic-ref -q HEAD || git rev-parse HEAD)"
 
-  echo "==> 2/3 Merge local and GitHub branches into main"
+  echo "==> 2/3 Merge local, worktrees and GitHub branches into main"
   _sync_git fetch -q --prune origin || { echo "Deploy stopped: could not fetch from origin." >&2; return 1; }
+  # A linked worktree may own main. Switch there so Git keeps its index consistent.
+  while IFS= read -r -d '' field; do
+    case "$field" in
+      "worktree "*) tree="${field#worktree }" ;;
+      "branch refs/heads/main") main_tree="$tree" ;;
+    esac
+  done < <(git worktree list --porcelain -z)
+  if [[ -n "$main_tree" && ! "$main_tree" -ef . ]]; then
+    cd "$main_tree" || return 1
+    [[ -z "$(git status --porcelain)" ]] || { echo "Commit pending work in $main_tree first." >&2; return 1; }
+  fi
   if git show-ref --verify --quiet refs/heads/main || git show-ref --verify --quiet refs/remotes/origin/main; then
     git checkout -q main || { echo "Deploy stopped: could not switch to main (git's reason is above)." >&2; return 1; }
   else
     git checkout -q -b main || return 1
   fi
+  while IFS= read -r -d '' field; do
+    case "$field" in
+      "worktree "*)
+        tree="${field#worktree }"
+        if [ -d "$tree" ] && ! [ "$tree" -ef . ]; then
+          local changes
+          changes="$(git -C "$tree" status --porcelain)" || return 1
+          if [ -n "$changes" ]; then
+            echo "Deploy stopped: commit pending work in worktree $tree, then rerun." >&2
+            return 1
+          fi
+        fi ;;
+      "HEAD "*) _sync_merge "${field#HEAD }" || return 1 ;;
+    esac
+  done < <(git worktree list --porcelain -z)
   for ref in "$start_ref" $(git for-each-ref --format='%(refname)' refs/heads refs/remotes/origin); do
     _sync_merge "$ref" || { echo "You were on $start; you are now on main." >&2; return 1; }
   done
@@ -186,11 +214,13 @@ EAS_WAIT_FLAG="--no-wait"
 
 DEPLOY_FIREBASE=1
 DO_WEB_BUILD=1
+DO_RULES=0
 USE_CI=0
 BUILD_ONLY=0
 FIREBASE_PROJECT="${FIREBASE_PROJECT:-reelbaazar}"
 FIREBASE_ONLY="hosting"
 LANDING_SITE_ID="reelbaazar-landing"
+WEB_SITE_ID="rava-web"
 FUNCTION_ENV_BACKUP_DIR=""
 COMMIT_MSG=""
 
@@ -217,6 +247,9 @@ Options:
   --no-push              Skip Git commit & push step
   --no-verify            Skip lint/typecheck verification step
   --with-firebase        Also build & deploy Firebase Hosting + Functions
+  --all                  Everything: Git + Expo (Android & iOS) + Hosting + Functions + Rules
+  --rules                Deploy Firestore rules/indexes + Storage rules
+  --no-rules             Skip rules deploy
   --hosting-only         Deploy Firebase Hosting only (implies --with-firebase)
   --functions-only       Deploy Firebase Functions only (implies --with-firebase)
   --no-firebase          Skip Firebase deploy (default unless --with-firebase is passed)
@@ -293,6 +326,21 @@ while [[ $# -gt 0 ]]; do
       ;;
     --with-firebase|--deploy|--deploy-firebase)
       DEPLOY_FIREBASE=1
+      shift
+      ;;
+    --all)
+      DEPLOY_FIREBASE=1
+      FIREBASE_ONLY="hosting,functions"
+      DO_RULES=1
+      shift
+      ;;
+    --rules)
+      DEPLOY_FIREBASE=1
+      DO_RULES=1
+      shift
+      ;;
+    --no-rules)
+      DO_RULES=0
       shift
       ;;
     --no-firebase)
@@ -597,17 +645,20 @@ hide_function_env_for_deploy() {
   fi
 }
 
-ensure_landing_site() {
+ensure_hosting_sites() {
   if [[ "$FIREBASE_ONLY" == "functions" ]]; then
     return 0
   fi
 
-  echo "==> Ensuring Firebase Hosting site exists: $LANDING_SITE_ID"
-  if [[ -n "${FIREBASE_TOKEN:-}" ]]; then
-    firebase_cmd hosting:sites:create "$LANDING_SITE_ID" --project "$FIREBASE_PROJECT" --non-interactive --token "$FIREBASE_TOKEN" >/dev/null 2>&1 || true
-  else
-    firebase_cmd hosting:sites:create "$LANDING_SITE_ID" --project "$FIREBASE_PROJECT" >/dev/null 2>&1 || true
-  fi
+  local site
+  for site in "$LANDING_SITE_ID" "$WEB_SITE_ID"; do
+    echo "==> Ensuring Firebase Hosting site exists: $site"
+    if [[ -n "${FIREBASE_TOKEN:-}" ]]; then
+      firebase_cmd hosting:sites:create "$site" --project "$FIREBASE_PROJECT" --non-interactive --token "$FIREBASE_TOKEN" >/dev/null 2>&1 || true
+    else
+      firebase_cmd hosting:sites:create "$site" --project "$FIREBASE_PROJECT" >/dev/null 2>&1 || true
+    fi
+  done
 }
 
 firebase_deploy_with_retry() {
@@ -644,10 +695,15 @@ if [[ "$DO_WEB_BUILD" -eq 1 || "$DEPLOY_FIREBASE" -eq 1 || "$BUILD_ONLY" -eq 1 ]
   npm run deploy:build
 
   if [[ "$DEPLOY_FIREBASE" -eq 1 && "$BUILD_ONLY" -eq 0 ]]; then
-    ensure_landing_site
+    ensure_hosting_sites
     hide_function_env_for_deploy
     firebase_deploy_with_retry "$FIREBASE_ONLY"
     restore_function_env
+  fi
+
+  if [[ "$DO_RULES" -eq 1 && "$BUILD_ONLY" -eq 0 ]]; then
+    echo "==> Deploying Firestore rules/indexes and Storage rules..."
+    firebase_deploy_with_retry "firestore:rules,firestore:indexes,storage"
   fi
 else
   echo "==> Step 4/4: Web build & Firebase deploy — skipped."
@@ -660,4 +716,10 @@ echo "    • Git:      pushed to $REMOTE_NAME"
 echo "    • Expo OTA: branch '$EAS_PROFILE' (Android & iOS)"
 echo "    • Android:  EAS Build ($EAS_PROFILE)"
 echo "    • iOS:      EAS Build ($EAS_PROFILE)"
+if [[ "$DEPLOY_FIREBASE" -eq 1 && "$BUILD_ONLY" -eq 0 ]]; then
+  echo "    • Firebase: $FIREBASE_ONLY (app, landing, web hosting; functions)"
+fi
+if [[ "$DO_RULES" -eq 1 && "$BUILD_ONLY" -eq 0 ]]; then
+  echo "    • Rules:    firestore rules/indexes + storage rules"
+fi
 echo "====================================================================="
