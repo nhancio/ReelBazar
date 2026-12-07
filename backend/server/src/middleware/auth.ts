@@ -71,3 +71,28 @@ export async function requireBrand(req: Request, res: Response, next: NextFuncti
   }
 }
 
+export type Role = 'influencer' | 'brand';
+
+/** Maps the new `role` field, falling back to the legacy `persona` field. */
+export function normalizeRole(data: Record<string, unknown> | undefined): Role {
+  if (data?.role === 'brand' || data?.role === 'influencer') return data.role;
+  return data?.persona === 'Brand' ? 'brand' : 'influencer';
+}
+
+export function requireRole(role: Role) {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    if (!req.user?.id) {
+      return res.status(403).json({ message: 'User not registered' });
+    }
+    try {
+      const user = await db().collection('users').doc(req.user.id).get();
+      if (normalizeRole(user.data()) !== role) {
+        return res.status(403).json({ message: `Only ${role} accounts can do this` });
+      }
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+}
+

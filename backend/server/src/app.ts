@@ -16,6 +16,7 @@ import { ordersRouter, razorpayWebhookHandler } from './routes/orders';
 import { payoutsRouter } from './routes/payouts';
 import { moderationRouter } from './routes/moderation';
 import { instagramRouter } from './routes/instagram';
+import { brandsRouter } from './routes/brands';
 import { isProductionRuntime } from './orderLogic';
 
 initFirebaseAdmin();
@@ -222,6 +223,7 @@ apiRouter.use('/orders', ordersRouter);
 apiRouter.use('/payouts', payoutsRouter);
 apiRouter.use('/moderation', moderationRouter);
 apiRouter.use('/instagram', instagramRouter);
+apiRouter.use('/brands', brandsRouter);
 
 apiRouter.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
