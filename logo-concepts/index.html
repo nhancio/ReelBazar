@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rava — Logo Concepts</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --rose:#E8648A; --rose-deep:#C94A6E; --peach:#FFB08A; --peach-soft:#FFD3BC;
+    --cream:#FFF7F1; --plum:#47233A; --ink:#3A2232; --muted:#9A7F8C;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);
+       font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  header{padding:56px 48px 24px;max-width:1240px;margin:0 auto}
+  h1{font-family:Didot,"Bodoni 72",Georgia,serif;font-weight:400;font-size:40px;margin:0 0 6px;letter-spacing:.02em}
+  h1 em{color:var(--rose);font-style:normal}
+  .sub{color:var(--muted);margin:0 0 22px;max-width:640px}
+  .chips{display:flex;gap:10px;flex-wrap:wrap}
+  .chip{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #F0DFD5;
+        border-radius:999px;padding:6px 14px 6px 6px;font-size:12.5px;color:var(--muted)}
+  .chip i{width:22px;height:22px;border-radius:50%;display:inline-block}
+  main{max-width:1240px;margin:0 auto;padding:16px 48px 72px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:26px}
+  .card{background:#fff;border:1px solid #F3E3D9;border-radius:20px;padding:26px 26px 22px;
+        display:flex;flex-direction:column;gap:14px;position:relative}
+  .num{position:absolute;top:18px;right:20px;font-family:Didot,Georgia,serif;font-size:15px;color:var(--peach)}
+  .mark{height:150px;display:flex;align-items:center;justify-content:center}
+  .name{font-family:Didot,"Bodoni 72",Georgia,serif;font-size:20px;letter-spacing:.02em}
+  .type{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--rose);margin-top:2px}
+  .lockup{display:flex;align-items:center;gap:12px;border-top:1px dashed #F0DFD5;padding-top:16px}
+  .lockup .word{font-family:Didot,"Bodoni 72",Georgia,serif;font-size:25px;letter-spacing:.05em;color:var(--plum)}
+  .lockup .word b{font-weight:400;color:var(--rose)}
+  .favs{display:flex;align-items:center;gap:14px;margin-left:auto;color:var(--muted);font-size:11px}
+  .fav{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px}
+  .note{font-size:13.5px;color:#6E5563;margin:0}
+  .note b{color:var(--ink)}
+  section.compare{margin-top:56px}
+  h2{font-family:Didot,"Bodoni 72",Georgia,serif;font-weight:400;font-size:28px;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;font-size:13.5px}
+  th,td{padding:12px 16px;text-align:left;border-bottom:1px solid #F6E9E0}
+  th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  td.n,th.n{text-align:center;width:92px}
+  tr:last-child td{border-bottom:0}
+  .tot{font-weight:600;color:var(--rose-deep)}
+  .verdict{background:#fff;border:1px solid #F3E3D9;border-radius:20px;padding:28px;margin-top:22px}
+  .verdict h3{font-family:Didot,Georgia,serif;font-size:20px;margin:0 0 8px;font-weight:400}
+  .verdict p{margin:0 0 10px;font-size:14px}
+  .verdict p:last-child{margin:0}
+  .tag{display:inline-block;background:var(--cream);border:1px solid #F0DFD5;border-radius:999px;
+       padding:2px 10px;font-size:11.5px;color:var(--rose-deep);margin-right:6px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <linearGradient id="peachRose" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFC29C"/><stop offset="1" stop-color="#F2788F"/>
+  </linearGradient>
+  <linearGradient id="rosePeach" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F2788F"/><stop offset="1" stop-color="#FFB08A"/>
+  </linearGradient>
+
+  <!-- 1. Peach Play -->
+  <symbol id="m1" viewBox="0 0 120 120">
+    <path d="M63 32c4-10 16-14 24-12-2 10-12 16-22 14z" fill="#E8648A"/>
+    <circle cx="60" cy="66" r="32" fill="url(#peachRose)"/>
+    <path d="M60 37c-7 7-7 16-3 22" fill="none" stroke="#FFF7F1" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+    <path d="M50 52l26 14-26 14z" fill="#FFF7F1" stroke="#FFF7F1" stroke-width="7" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- 2. Petal Play -->
+  <symbol id="m2" viewBox="0 0 120 120">
+    <g transform="translate(0 2)">
+      <ellipse cx="60" cy="35" rx="14" ry="22" fill="#E8648A"/>
+      <ellipse cx="60" cy="35" rx="14" ry="22" fill="#FFB08A" transform="rotate(120 60 60)"/>
+      <ellipse cx="60" cy="35" rx="14" ry="22" fill="#FFD3BC" transform="rotate(240 60 60)"/>
+      <circle cx="60" cy="60" r="14" fill="#FFF7F1"/>
+      <path d="M56 53l11 7-11 7z" fill="#E8648A" stroke="#E8648A" stroke-width="3" stroke-linejoin="round"/>
+    </g>
+  </symbol>
+
+  <!-- 3. Hanger Play -->
+  <symbol id="m3" viewBox="0 0 120 120">
+    <path d="M60 24c0-8 10-10 13-3" fill="none" stroke="#E8648A" stroke-width="5" stroke-linecap="round"/>
+    <path d="M60 30L22 60h76z" fill="none" stroke="#E8648A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M52 40l18 9-18 9z" fill="#FFB08A" stroke="#FFB08A" stroke-width="5" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- 4. r monogram -->
+  <symbol id="m4" viewBox="0 0 120 120">
+    <path d="M46 90V56c0-13 9-21 21-21h6" fill="none" stroke="url(#rosePeach)" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="80" cy="35" r="7" fill="#FFB08A"/>
+  </symbol>
+
+  <!-- 5. R-play hybrid -->
+  <symbol id="m5" viewBox="0 0 120 120">
+    <path d="M46 88V38" stroke="#E8648A" stroke-width="12" stroke-linecap="round"/>
+    <path d="M52 38h12l17 15-17 15H52z" fill="#E8648A"/>
+    <path d="M58 68l17 20" stroke="#E8648A" stroke-width="12" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- 6. Badge R -->
+  <symbol id="m6" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="37" fill="url(#peachRose)"/>
+    <circle cx="60" cy="60" r="37" fill="none" stroke="#FFF7F1" stroke-width="2" opacity=".5"/>
+    <rect x="47" y="38" width="11" height="44" rx="5.5" fill="#FFF7F1"/>
+    <path d="M52.5 38h11a13 13 0 010 26h-11v-9h11a4.5 4.5 0 000-9h-11z" fill="#FFF7F1"/>
+    <path d="M60 63l14 19H62L50 66z" fill="#FFF7F1"/>
+  </symbol>
+
+  <!-- 7. Wordmark (handled in markup, symbol is the petal accent) -->
+  <symbol id="m7" viewBox="0 0 120 120">
+    <path d="M60 32c14 0 24 10 24 24S74 92 60 92 36 70 36 56s10-24 24-24z" fill="none" stroke="#E8648A" stroke-width="4"/>
+    <path d="M54 52c6-8 16-8 20 0 4 8-2 20-14 26-12-6-18-18-12-26z" fill="#FFB08A" opacity=".9"/>
+    <path d="M54 44c-2-8 4-14 10-14 1 7-3 12-10 14z" fill="#E8648A"/>
+  </symbol>
+
+  <!-- 8. App icon -->
+  <symbol id="m8" viewBox="0 0 120 120">
+    <rect x="20" y="20" width="80" height="80" rx="22" fill="url(#peachRose)"/>
+    <path d="M49 42l29 18-29 18z" fill="#FFF7F1" stroke="#FFF7F1" stroke-width="7" stroke-linejoin="round"/>
+    <circle cx="82" cy="36" r="4" fill="#FFF7F1" opacity=".8"/>
+  </symbol>
+</defs>
+</svg>
+
+<header>
+  <h1>Rava <em>logo concepts</em></h1>
+  <p class="sub">Eight directions for the fashion-reels brand, built as scalable vector marks.
+     Pink leads, peach supports, cream keeps it soft.</p>
+  <div class="chips">
+    <span class="chip"><i style="background:#E8648A"></i>Rose pink · #E8648A (primary)</span>
+    <span class="chip"><i style="background:#FFB08A"></i>Peach · #FFB08A</span>
+    <span class="chip"><i style="background:#FFD3BC"></i>Blush · #FFD3BC</span>
+    <span class="chip"><i style="background:#FFF7F1;border:1px solid #EEDCD2"></i>Cream · #FFF7F1</span>
+    <span class="chip"><i style="background:#47233A"></i>Plum ink · #47233A</span>
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+
+    <div class="card">
+      <span class="num">01</span>
+      <div class="mark"><svg width="150" height="150"><use href="#m1"/></svg></div>
+      <div><div class="name">Peach Play</div><div class="type">Pictorial · mascot</div></div>
+      <div class="lockup">
+        <svg width="26" height="26"><use href="#m1"/></svg>
+        <span class="word">Rava</span>
+        <div class="favs">
+          <span class="fav"><svg width="16" height="16"><use href="#m1"/></svg>16</span>
+          <span class="fav"><svg width="24" height="24"><use href="#m1"/></svg>24</span>
+        </div>
+      </div>
+      <p class="note"><b>Read:</b> a peach that is also a play button. Warm, ownable, very "peach brand". Favicon survives because it is one blob + one triangle.</p>
+    </div>
+
+    <div class="card">
+      <span class="num">02</span>
+      <div class="mark"><svg width="150" height="150"><use href="#m2"/></svg></div>
+      <div><div class="name">Petal Play</div><div class="type">Abstract · geometric</div></div>
+      <div class="lockup">
+        <svg width="26" height="26"><use href="#m2"/></svg>
+        <span class="word">Rava</span>
+        <div class="favs">
+          <span class="fav"><svg width="16" height="16"><use href="#m2"/></svg>16</span>
+          <span class="fav"><svg width="24" height="24"><use href="#m2"/></svg>24</span>
+        </div>
+      </div>
+      <p class="note"><b>Read:</b> three petals orbit a play core. Pretty and fashion-forward, but the 16px test blurs into a flower blob.</p>
+    </div>
+
+    <div class="card">
+      <span class="num">03</span>
+      <div class="mark"><svg width="150" height="150"><use href="#m3"/></svg></div>
+      <div><div class="name">Hanger Play</div><div class="type">Pictorial · fashion</div></div>
+      <div class="lockup">
+        <svg width="26" height="26"><use href="#m3"/></svg>
+        <span class="word">Rava</span>
+        <div class="favs">
+          <span class="fav"><svg width="16" height="16"><use href="#m3"/></svg>16</span>
+          <span class="fav"><svg width="24" height="24"><use href="#m3"/></svg>24</span>
+        </div>
+      </div>
+      <p class="note"><b>Read:</b> hanger + play. Most literally "fashion video". Thin strokes disappear at favicon size, so it needs a filled variant.</p>
+    </div>
+
+    <div class="card">
+      <span class="num">04</span>
+      <div class="mark"><svg width="150" height="150"><use href="#m4"/></svg></div>
+      <div><div class="name">Ribbon r</div><div class="type">Lettermark · monogram</div></div>
+      <div class="lockup">
+        <svg width="26" height="26"><use href="#m4"/></svg>
+        <span class="word">Rava</span>
+        <div class="favs">
+          <span class="fav"><svg width="16" height="16"><use href="#m4"/></svg>16</span>
+          <span class="fav"><svg width="24" height="24"><use href="#m4"/></svg>24</span>
+        </div>
+      </div>
+      <p class="note"><b>Read:</b> one continuous ribbon makes an r, with a peach tip. Highest-end fashion energy, still legible tiny. Great as the app icon.</p>
+    </div>
+
+    <div class="card">
+      <span class="num">05</span>
+      <div class="mark"><svg width="150" height="150"><use href="#m5"/></svg></div>
+      <div><div class="name">R-Play</div><div class="type">Lettermark · hybrid</div></div>
+      <div class="lockup">
+        <svg width="26" height="26"><use href="#m5"/></svg>
+        <span class="word">Rava</span>
+        <div class="favs">
+          <span class="fav"><svg width="16" height="16"><use href="#m5"/></svg>16</span>
+          <span class="fav"><svg width="24" height="24"><use href="#m5"/></svg>24</span>
+        </div>
+      </div>
+      <p class="note"><b>Read:</b> the bowl of the R is a play triangle. Cleverest of the set, but at small sizes the leg can drift toward an "A".</p>
+    </div>
+
+    <div class="card">
+      <span class="num">06</span>
+      <div class="mark"><svg width="150" height="150"><use href="#m6"/></svg></div>
+      <div><div class="name">Badge R</div><div class="type">Lettermark · badge</div></div>
+      <div class="lockup">
+        <svg width="26" height="26"><use href="#m6"/></svg>
+        <span class="word">Rava</span>
+        <div class="favs">
+          <span class="fav"><svg width="16" height="16"><use href="#m6"/></svg>16</span>
+          <span class="fav"><svg width="24" height="24"><use href="#m6"/></svg>24</span>
+        </div>
+      </div>
+      <p class="note"><b>Read:</b> a peach medallion with a cream R. Classic and social-avatar friendly, but the least distinctive of the set.</p>
+    </div>
+
+    <div class="card">
+      <span class="num">07</span>
+      <div class="mark"><svg width="150" height="150"><use href="#m7"/></svg></div>
+      <div><div class="name">Petal O</div><div class="type">Abstract · organic</div></div>
+      <div class="lockup">
+        <svg width="26" height="26"><use href="#m7"/></svg>
+        <span class="word">Rava</span>
+        <div class="favs">
+          <span class="fav"><svg width="16" height="16"><use href="#m7"/></svg>16</span>
+          <span class="fav"><svg width="24" height="24"><use href="#m7"/></svg>24</span>
+        </div>
+      </div>
+      <p class="note"><b>Read:</b> soft peach form inside a rose contour. Reads as a petal, a peach, or a hangtag hole depending on size. Quiet luxury.</p>
+    </div>
+
+    <div class="card">
+      <span class="num">08</span>
+      <div class="mark"><svg width="150" height="150"><use href="#m8"/></svg></div>
+      <div><div class="name">App Squircle</div><div class="type">Product icon</div></div>
+      <div class="lockup">
+        <svg width="26" height="26"><use href="#m8"/></svg>
+        <span class="word">Rava</span>
+        <div class="favs">
+          <span class="fav"><svg width="16" height="16"><use href="#m8"/></svg>16</span>
+          <span class="fav"><svg width="24" height="24"><use href="#m8"/></svg>24</span>
+        </div>
+      </div>
+      <p class="note"><b>Read:</b> a squircle in peach-to-rose with a cream play. Perfect as the phone icon, weak as the standalone brand mark.</p>
+    </div>
+
+  </div>
+
+  <section class="compare">
+    <h2>Scorecard</h2>
+    <table>
+      <tr><th>#</th><th>Concept</th><th class="n">Distinctive</th><th class="n">16px proof</th><th class="n">Fashion fit</th><th class="n">B/W proof</th><th class="n">Total</th></tr>
+      <tr><td>01</td><td>Peach Play</td><td class="n">4</td><td class="n">5</td><td class="n">4</td><td class="n">4</td><td class="n tot">17</td></tr>
+      <tr><td>02</td><td>Petal Play</td><td class="n">3</td><td class="n">3</td><td class="n">4</td><td class="n">3</td><td class="n tot">13</td></tr>
+      <tr><td>03</td><td>Hanger Play</td><td class="n">4</td><td class="n">2</td><td class="n">5</td><td class="n">3</td><td class="n tot">14</td></tr>
+      <tr><td>04</td><td>Ribbon r</td><td class="n">4</td><td class="n">5</td><td class="n">5</td><td class="n">5</td><td class="n tot">19</td></tr>
+      <tr><td>05</td><td>R-Play</td><td class="n">5</td><td class="n">3</td><td class="n">4</td><td class="n">4</td><td class="n tot">16</td></tr>
+      <tr><td>06</td><td>Badge R</td><td class="n">2</td><td class="n">4</td><td class="n">3</td><td class="n">4</td><td class="n tot">13</td></tr>
+      <tr><td>07</td><td>Petal O</td><td class="n">4</td><td class="n">4</td><td class="n">5</td><td class="n">4</td><td class="n tot">17</td></tr>
+      <tr><td>08</td><td>App Squircle</td><td class="n">2</td><td class="n">5</td><td class="n">4</td><td class="n">2</td><td class="n tot">13</td></tr>
+    </table>
+  </section>
+
+  <div class="verdict">
+    <h3>Verdict so far</h3>
+    <p><span class="tag">Winner</span><b>04 · Ribbon r</b> is the strongest primary mark: one shape, unmistakably an r, survives 16px, prints in one color, and feels like a fashion label rather than a tech startup.</p>
+    <p><span class="tag">Lockup</span>Pair it with a Didot-style wordmark ("Rava", tracking +5%) for the full logo. <span class="tag">Alt</span>05 · R-Play is the boldest alternate for merch and reels watermarks; 01 · Peach Play is the best social avatar / mascot vibe.</p>
+  </div>
+
+</main>
+</body>
+</html>

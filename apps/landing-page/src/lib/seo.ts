@@ -5,7 +5,7 @@ export const SITE_TAGLINE = "Scroll. Tap. Buy.";
 
 /** Primary meta description (≤160 chars for SERP) */
 export const SITE_DESCRIPTION =
-  "Shop from fashion reels in one tap. Rava connects brands with creators and turns viewers into buyers—social commerce, reel-to-checkout, and sales tracking for India and global brands.";
+  "Rava connects fashion creators and brands: discover deals, launch activations, estimate creator worth and get escrowed payouts, with Conductor handling the busywork.";
 
 /** Keyword themes for metadata (natural phrases; avoid stuffing in body copy) */
 export const SEO_KEYWORDS = [
@@ -13,6 +13,12 @@ export const SEO_KEYWORDS = [
   "social commerce India",
   "fashion reels shopping",
   "influencer marketing platform",
+  "fashion influencer marketing India",
+  "creator brand deals",
+  "micro influencer marketing",
+  "creator rate card",
+  "Instagram worth calculator",
+  "brand activation platform",
   "reel to purchase",
   "creator brand marketplace",
   "video shopping app",

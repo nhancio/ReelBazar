@@ -1,6 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { API_BASE_URL } from "../lib/config";
+import { API_BASE_URL, LANDING_ORIGIN } from "../lib/config";
 
 interface CreatorStats {
   username: string;
@@ -61,6 +61,7 @@ const SAMPLE: CardData = {
 
 const SERIF = "Didot, 'Bodoni 72', 'Bodoni MT', Georgia, serif";
 const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+const APP_URL = LANDING_ORIGIN.replace(/^https?:\/\/(www\.)?/, "https://app.");
 
 /** Decorative barcode from the handle — editorial print detail for the share card. */
 function barcodeBars(username: string, x: number, y: number, h: number): string {
@@ -185,7 +186,18 @@ export default function MyValue() {
     if (q.get("sample") && !card) { setCard(SAMPLE); return; }
     const code = q.get("code");
     if (q.get("error")) { setNotice("Instagram login was cancelled. You can still try a @handle lookup."); return; }
-    if (!code || exchanging.current) return;
+    if (!code || exchanging.current) {
+      // Personalized links from DMs: /myvalue?handle=@creator opens their card directly.
+      const prefill = q.get("handle")?.trim().replace(/^@/, "");
+      if (prefill && !exchanging.current) {
+        exchanging.current = true;
+        setHandle(prefill);
+        setBusy("Reading @handle…");
+        fetchCard(`/instagram/lookup?username=${encodeURIComponent(prefill)}`)
+          .then(setCard).catch(showError).finally(() => setBusy(null));
+      }
+      return;
+    }
     exchanging.current = true;
     window.history.replaceState({}, "", window.location.pathname);
     setBusy("Connecting your Instagram…");
@@ -226,11 +238,35 @@ export default function MyValue() {
     if (!card) return;
     track("share");
     const text = `My Instagram is worth an estimated ${compactInr(card.valuation.accountWorth)} 🖤 1 reel ≈ ${inr(card.valuation.perReel)} · 1 post ≈ ${inr(card.valuation.perPost)} · 1 story ≈ ${inr(card.valuation.perStory)}. Check yours:`;
-    const url = "https://rava.one/myvalue";
+    const url = `${LANDING_ORIGIN}/myvalue?utm_source=share&utm_medium=value_card&ref=${encodeURIComponent(card.stats.username)}`;
     try {
       if (navigator.share) { await navigator.share({ title: "My Rava value card", text, url }); return; }
       throw new Error("no-share");
     } catch { try { await navigator.clipboard.writeText(`${text} ${url}`); setNotice("Share text copied — paste it anywhere."); } catch { setNotice("Copy this link: https://rava.one/myvalue"); } }
+  };
+
+  const copyPitch = async () => {
+    if (!card) return;
+    const s = card.stats, v = card.valuation;
+    const pitch = `Hi [Brand] team,
+
+I'm @${s.username} - I make fashion content for ${compact(s.followers)} followers (${pct(s.engagementRate)} engagement, ~${compact(s.avgViews)} avg views).
+
+I'd love to make one reel for your next drop:
+- 1 reel (15-30s) + 3 stories + link in bio for 7 days
+- Package rate: ${inr(v.packageTotal)} (reel ${inr(v.perReel)} / post ${inr(v.perPost)} / story ${inr(v.perStory)})
+
+My rate card: ${LANDING_ORIGIN}/myvalue?handle=${encodeURIComponent(s.username)}
+
+If it's a fit, reply with the brief and I'll start this week.
+
+@${s.username}`;
+    try {
+      await navigator.clipboard.writeText(pitch);
+      setNotice("Brand pitch copied — paste it into your next brand email or DM.");
+    } catch {
+      setNotice(`Couldn't copy automatically. Your package rate is ${inr(v.packageTotal)}.`);
+    }
   };
 
   const s = card?.stats, v = card?.valuation;
@@ -307,16 +343,24 @@ export default function MyValue() {
           <div className="myvalue-actions">
             <button onClick={share}>Share my card</button>
             <button onClick={() => { if (card) { track("download"); downloadPng(card); } }}>Download story PNG</button>
+            <button onClick={copyPitch}>Copy brand pitch</button>
             {(s.source === "business_discovery" || s.source === "public_profile") && (
               <button onClick={connect}>Connect for accurate numbers</button>
             )}
+          </div>
+
+          <div className="myvalue-next">
+            <a href={`${APP_URL}/?utm_source=myvalue&utm_medium=cta&ref=${encodeURIComponent(s.username)}&intent=creator`}>
+              Get brand matches →
+            </a>
+            <span>Free for creators. Brands come to you, and payouts are escrowed.</span>
           </div>
           <p className="myvalue-disclaimer">Estimate only, from India creator-rate benchmarks (per-view reel slabs, engagement vs similar-sized accounts). Not a guarantee of earnings or sale price.</p>
         </section>
       )}
 
       <footer className="myvalue-foot">
-        <a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>Estimates by Rava · rava.one/myvalue</span>
+        <a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/forbrands">For brands</a><span>Estimates by Rava · rava.one/myvalue</span>
       </footer>
     </main>
   );

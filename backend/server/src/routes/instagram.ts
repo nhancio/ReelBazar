@@ -5,7 +5,7 @@ import { fetchPublicProfile } from '../instagramPublicProfile';
 import { recordMyAccCard, recordMyAccEvent, requestMeta, type MediaSampleItem } from '../myaccStore';
 
 /**
- * Rava /myacc — Instagram valuation.
+ * Rava /myvalue — Instagram valuation.
  *
  *  1. Handle-only (default): public profile HTML meta (og:description) — no Meta
  *     token, no Facebook Page for the end user. Followers/posts only; views estimated.
@@ -22,7 +22,7 @@ const DEFAULT_LOGIN_CONFIG_ID = '2159564441320574';
 const env = (k: string) => (process.env[k] ?? '').trim();
 const loginConfigured = () => Boolean(env('INSTAGRAM_APP_ID') && env('INSTAGRAM_APP_SECRET'));
 const discoveryConfigured = () => Boolean(env('META_DISCOVERY_IG_ID') && env('META_DISCOVERY_TOKEN'));
-const redirectUri = () => env('INSTAGRAM_REDIRECT_URI') || 'https://rava.one/myacc';
+const redirectUri = () => env('INSTAGRAM_REDIRECT_URI') || 'https://rava.one/myvalue';
 const loginConfigId = () => env('INSTAGRAM_LOGIN_CONFIG_ID') || DEFAULT_LOGIN_CONFIG_ID;
 
 async function graphJson(url: string, init?: RequestInit): Promise<Record<string, unknown>> {

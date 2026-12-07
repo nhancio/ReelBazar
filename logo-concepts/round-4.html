@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rava — Community Marks · Round 4</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{ --pink:#E94F8A; --p:#E94F8A; --ink:#1E1A1C; --grey:#8A8487; --line:#EEEAEC; }
+  .inv{ --p:#FFFFFF; background:var(--pink); }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);
+       font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  header,main{max-width:1180px;margin:0 auto;padding-left:32px;padding-right:32px}
+  header{padding-top:52px;padding-bottom:8px}
+  .eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--pink)}
+  h1{font-weight:600;font-size:36px;letter-spacing:-.01em;margin:8px 0 6px}
+  .sub{color:var(--grey);margin:0 0 18px;max-width:660px}
+  .swatch{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;
+          padding:6px 16px 6px 6px;font-size:13px;color:var(--grey)}
+  .swatch i{width:24px;height:24px;border-radius:50%;background:var(--pink)}
+  main{padding-bottom:80px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:26px}
+  .card{border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px}
+  .stage{height:200px;display:grid;place-items:center;border-radius:14px;background:#fff}
+  .stage svg{width:150px;height:150px}
+  .cap{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .num{font-size:12px;color:var(--pink);font-variant-numeric:tabular-nums}
+  .cap b{font-weight:600;font-size:16px}
+  .cap .line{color:var(--grey);font-size:13px;width:100%;margin-top:-4px}
+  .row{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding-top:14px}
+  .tile{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;flex:none}
+  .tile svg{width:38px;height:38px}
+  .f32{width:32px;height:32px;flex:none}
+  .f16{width:16px;height:16px;flex:none}
+  .lock{display:flex;align-items:center;gap:9px;margin-left:auto}
+  .lock svg{width:26px;height:26px}
+  .lock span{font-family:Futura,"Avenir Next","Century Gothic",sans-serif;font-weight:500;font-size:16px;
+             letter-spacing:.3em;color:var(--pink)}
+  section{margin-top:54px}
+  h2{font-weight:600;font-size:24px;margin:0 0 6px}
+  .hint{color:var(--grey);font-size:13.5px;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line)}
+  th{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);font-weight:600}
+  td.n,th.n{text-align:center;width:96px}
+  tr:last-child td{border-bottom:0}
+  .tot{font-weight:600;color:var(--pink)}
+  tr.win td{background:#FDF2F6}
+  td.mk{width:52px;padding-top:6px;padding-bottom:6px} td.mk svg{width:30px;height:30px;display:block}
+  .pick{border:1px solid var(--line);border-radius:20px;padding:26px;margin-top:20px;
+        display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+  .pick .duo{display:flex;gap:12px}
+  .pick .duo .tile{width:110px;height:110px;border-radius:26px}
+  .pick .duo .tile svg{width:78px;height:78px}
+  .pick .duo .plain{border:1px solid var(--line)}
+  .pick h3{font-size:19px;font-weight:600;margin:0 0 8px}
+  .pick p{margin:0 0 8px;color:#4A4246;font-size:14px}
+  .pick p:last-child{margin:0}
+  @media (max-width:760px){.pick{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <clipPath id="trioA"><circle cx="60" cy="47" r="26"/></clipPath>
+  <clipPath id="trioB"><circle cx="45.3" cy="72.5" r="26"/></clipPath>
+
+  <!-- 01 Ripple: 1 creator · 6 close circle · 12 reach -->
+  <symbol id="c1" viewBox="0 0 120 120"><g style="fill:var(--p)">
+    <circle cx="60" cy="60" r="12"/><circle cx="60" cy="34" r="6.2"/><circle cx="82.52" cy="47" r="6.2"/><circle cx="82.52" cy="73" r="6.2"/><circle cx="60" cy="86" r="6.2"/><circle cx="37.48" cy="73" r="6.2"/><circle cx="37.48" cy="47" r="6.2"/><circle cx="71.39" cy="17.5" r="3.8"/><circle cx="91.11" cy="28.89" r="3.8"/><circle cx="102.5" cy="48.61" r="3.8"/><circle cx="102.5" cy="71.39" r="3.8"/><circle cx="91.11" cy="91.11" r="3.8"/><circle cx="71.39" cy="102.5" r="3.8"/><circle cx="48.61" cy="102.5" r="3.8"/><circle cx="28.89" cy="91.11" r="3.8"/><circle cx="17.5" cy="71.39" r="3.8"/><circle cx="17.5" cy="48.61" r="3.8"/><circle cx="28.89" cy="28.89" r="3.8"/><circle cx="48.61" cy="17.5" r="3.8"/>
+  </g></symbol>
+
+  <!-- 02 Trio: three overlapping rings, the shared centre filled -->
+  <symbol id="c2" viewBox="0 0 120 120">
+    <g clip-path="url(#trioA)"><circle cx="74.7" cy="72.5" r="26" clip-path="url(#trioB)" style="fill:var(--p)"/></g>
+    <g style="fill:none;stroke:var(--p);stroke-width:5">
+      <circle cx="60" cy="47" r="26"/><circle cx="45.3" cy="72.5" r="26"/><circle cx="74.7" cy="72.5" r="26"/>
+    </g>
+  </symbol>
+
+  <!-- 03 Huddle: circles of every size packed together -->
+  <symbol id="c3" viewBox="0 0 120 120"><g style="fill:var(--p)">
+    <circle cx="55.23" cy="58.4" r="17.15"/><circle cx="87.46" cy="70.13" r="13.94"/><circle cx="65.08" cy="90.14" r="12.86"/><circle cx="82.64" cy="41.6" r="11.79"/><circle cx="38.82" cy="84.81" r="10.72"/><circle cx="61.43" cy="29.04" r="9.65"/><circle cx="27.18" cy="65.54" r="8.58"/><circle cx="30.05" cy="46.46" r="7.5"/><circle cx="42.6" cy="34.77" r="6.43"/><circle cx="28.21" cy="30.48" r="5.36"/><circle cx="46.13" cy="21.29" r="4.29"/>
+  </g></symbol>
+
+  <!-- 04 Gathering: six figures (dot + dome) in a circle -->
+  <symbol id="c4" viewBox="0 0 120 120"><g style="fill:var(--p)">
+    <g><circle cx="60" cy="17" r="7"/><path d="M50 38A10 10 0 0 1 70 38Z"/></g>
+    <g transform="rotate(60 60 60)"><circle cx="60" cy="17" r="7"/><path d="M50 38A10 10 0 0 1 70 38Z"/></g>
+    <g transform="rotate(120 60 60)"><circle cx="60" cy="17" r="7"/><path d="M50 38A10 10 0 0 1 70 38Z"/></g>
+    <g transform="rotate(180 60 60)"><circle cx="60" cy="17" r="7"/><path d="M50 38A10 10 0 0 1 70 38Z"/></g>
+    <g transform="rotate(240 60 60)"><circle cx="60" cy="17" r="7"/><path d="M50 38A10 10 0 0 1 70 38Z"/></g>
+    <g transform="rotate(300 60 60)"><circle cx="60" cy="17" r="7"/><path d="M50 38A10 10 0 0 1 70 38Z"/></g>
+  </g></symbol>
+
+  <!-- 05 Constellation: creators linked into one network -->
+  <symbol id="c5" viewBox="0 0 120 120">
+    <path d="M60 60L24 40M60 60L50 16M60 60L90 28M60 60L100 72M60 60L72 100M60 60L30 90M24 40L50 16M90 28L100 72M72 100L30 90"
+          style="fill:none;stroke:var(--p);stroke-width:3.5;stroke-linecap:round"/>
+    <g style="fill:var(--p)">
+      <circle cx="60" cy="60" r="11"/><circle cx="24" cy="40" r="5"/><circle cx="50" cy="16" r="4.5"/><circle cx="90" cy="28" r="6"/><circle cx="100" cy="72" r="4.5"/><circle cx="72" cy="100" r="6"/><circle cx="30" cy="90" r="5"/>
+    </g>
+  </symbol>
+
+  <!-- 06 Spiral: a community growing around one voice -->
+  <symbol id="c6" viewBox="0 0 120 120"><g style="fill:var(--p)">
+    <circle cx="60" cy="60" r="8.5"/><circle cx="48.91" cy="64.58" r="1.2"/><circle cx="65.36" cy="48.54" r="1.23"/><circle cx="63.97" cy="72.66" r="1.25"/><circle cx="48.01" cy="53.05" r="1.27"/><circle cx="74.09" cy="56.9" r="1.29"/><circle cx="51.39" cy="72.24" r="1.32"/><circle cx="58.01" cy="44.64" r="1.34"/><circle cx="72.23" cy="70.31" r="1.36"/><circle cx="43.52" cy="60.68" r="1.38"/><circle cx="72.03" cy="48.03" r="1.41"/><circle cx="59.19" cy="77.42" r="1.43"/><circle cx="48.54" cy="46.27" r="1.45"/><circle cx="78.17" cy="62.44" r="1.47"/><circle cx="44.6" cy="70.72" r="1.5"/><circle cx="64.21" cy="41.28" r="1.52"/><circle cx="69.74" cy="77" r="1.54"/><circle cx="40.95" cy="53.92" r="1.57"/><circle cx="78.52" cy="51.45" r="1.59"/><circle cx="51.98" cy="79.17" r="1.61"/><circle cx="52.84" cy="40.08" r="1.63"/><circle cx="79.07" cy="70.02" r="1.66"/><circle cx="38.81" cy="65.58" r="1.68"/><circle cx="72.04" cy="41.27" r="1.7"/><circle cx="63.83" cy="82.3" r="1.72"/><circle cx="41.83" cy="45.93" r="1.75"/><circle cx="83.24" cy="58.07" r="1.77"/><circle cx="43.93" cy="77.37" r="1.79"/><circle cx="60.12" cy="36" r="1.81"/><circle cx="76.35" cy="78.02" r="1.84"/><circle cx="35.45" cy="57.72" r="1.86"/><circle cx="79.9" cy="44.9" r="1.88"/><circle cx="55.47" cy="84.89" r="1.9"/><circle cx="46.36" cy="38.32" r="1.93"/><circle cx="85" cy="66.85" r="1.95"/><circle cx="36.66" cy="71.98" r="1.97"/><circle cx="69.22" cy="35.12" r="1.99"/><circle cx="70.12" cy="84.85" r="2.02"/><circle cx="35.48" cy="48.38" r="2.04"/><circle cx="86.21" cy="51.92" r="2.06"/><circle cx="45.99" cy="83.91" r="2.09"/><circle cx="54.12" cy="32.62" r="2.11"/><circle cx="83.06" cy="76.38" r="2.13"/><circle cx="31.65" cy="63.53" r="2.15"/><circle cx="78.7" cy="38.04" r="2.18"/><circle cx="61.06" cy="89.1" r="2.2"/><circle cx="39.37" cy="39.06" r="2.22"/><circle cx="89.63" cy="61.51" r="2.24"/><circle cx="36.92" cy="79.07" r="2.27"/><circle cx="64.17" cy="30.09" r="2.29"/><circle cx="77.28" cy="85.09" r="2.31"/><circle cx="30.06" cy="53.11" r="2.33"/><circle cx="86.96" cy="44.73" r="2.36"/><circle cx="50.36" cy="89.72" r="2.38"/><circle cx="46.93" cy="31.34" r="2.4"/><circle cx="89.23" cy="72.4" r="2.42"/><circle cx="29.84" cy="70.68" r="2.45"/><circle cx="75.14" cy="31.53" r="2.47"/><circle cx="68.13" cy="91.46" r="2.49"/><circle cx="32.55" cy="42.16" r="2.51"/><circle cx="92.54" cy="54.57" r="2.54"/><circle cx="39.53" cy="86.17" r="2.56"/><circle cx="57.4" cy="26.63" r="2.58"/><circle cx="84.63" cy="83.01" r="2.61"/><circle cx="26.06" cy="59.67" r="2.63"/><circle cx="85.42" cy="37.16" r="2.65"/><circle cx="56.66" cy="94.25" r="2.67"/><circle cx="39.19" cy="32.3" r="2.7"/><circle cx="94.28" cy="66.41" r="2.72"/><circle cx="30.2" cy="78.55" r="2.74"/><circle cx="69.5" cy="25.98" r="2.76"/><circle cx="76.08" cy="91.71" r="2.79"/><circle cx="26.52" cy="47.4" r="2.81"/><circle cx="93.41" cy="46.59" r="2.83"/><circle cx="44.33" cy="92.66" r="2.85"/><circle cx="49.43" cy="25.12" r="2.88"/><circle cx="91.54" cy="78.69" r="2.9"/><circle cx="23.91" cy="67.57" r="2.92"/><circle cx="81.63" cy="29.86" r="2.94"/><circle cx="64.43" cy="97.05" r="2.97"/><circle cx="31.54" cy="35.54" r="2.99"/><circle cx="97.72" cy="58.81" r="3.01"/><circle cx="32.84" cy="86.5" r="3.03"/><circle cx="62.13" cy="21.9" r="3.06"/><circle cx="84.29" cy="89.7" r="3.08"/><circle cx="21.82" cy="54.48" r="3.1"/><circle cx="92.05" cy="38.16" r="3.13"/><circle cx="51.07" cy="97.95" r="3.15"/><circle cx="40.85" cy="25.81" r="3.17"/><circle cx="97.41" cy="72.34" r="3.19"/><circle cx="23.89" cy="76.26" r="3.22"/><circle cx="75.72" cy="23.44" r="3.24"/><circle cx="73.17" cy="97.77" r="3.26"/><circle cx="24.6" cy="40.95" r="3.28"/><circle cx="99.16" cy="50.08" r="3.31"/><circle cx="37.71" cy="93.93" r="3.33"/><circle cx="53.48" cy="19.73" r="3.35"/><circle cx="92.16" cy="85.41" r="3.37"/><circle cx="18.93" cy="63" r="3.4"/><circle cx="88.39" cy="29.9" r="3.42"/><circle cx="59.39" cy="101.56" r="3.44"/><circle cx="32.24" cy="28.8" r="3.46"/><circle cx="101.73" cy="64.28" r="3.49"/><circle cx="26.18" cy="85.15" r="3.51"/><circle cx="67.98" cy="18.43" r="3.53"/><circle cx="82.29" cy="96.21" r="3.55"/><circle cx="18.92" cy="48.31" r="3.58"/><circle cx="98.35" cy="40.79" r="3.6"/>
+  </g></symbol>
+
+  <!-- 07 Amplify: 1 → 2 → 3 → 4, one voice carried outward -->
+  <symbol id="c7" viewBox="0 0 120 120"><g style="fill:var(--p)">
+    <circle cx="32.5" cy="60" r="9"/>
+    <circle cx="52.5" cy="51.5" r="6.5"/><circle cx="52.5" cy="68.5" r="6.5"/>
+    <circle cx="72.5" cy="43" r="5"/><circle cx="72.5" cy="60" r="5"/><circle cx="72.5" cy="77" r="5"/>
+    <circle cx="92.5" cy="34.5" r="4"/><circle cx="92.5" cy="51.5" r="4"/><circle cx="92.5" cy="68.5" r="4"/><circle cx="92.5" cy="85.5" r="4"/>
+  </g></symbol>
+</defs>
+</svg>
+
+<header>
+  <div class="eyebrow">Round 4 · community · one colour</div>
+  <h1>Rava — community marks</h1>
+  <p class="sub">Abstract marks about the influencer community: creators, their circle and their reach.
+     Dots and shapes only, one pink on white, and each mark also works reversed in white on pink.</p>
+  <span class="swatch"><i></i>Rava Pink · #E94F8A</span>
+</header>
+
+<main>
+  <div class="grid">
+    <article class="card">
+      <div class="stage"><svg><use href="#c1"/></svg></div>
+      <div class="cap"><span class="num">01</span><b>Ripple</b><span class="line">One creator, their close circle, and the reach beyond it.</span></div>
+      <div class="row"><div class="tile inv"><svg><use href="#c1"/></svg></div><svg class="f32"><use href="#c1"/></svg><svg class="f16"><use href="#c1"/></svg><div class="lock"><svg><use href="#c1"/></svg><span>RAVA</span></div></div>
+    </article>
+    <article class="card">
+      <div class="stage"><svg><use href="#c2"/></svg></div>
+      <div class="cap"><span class="num">02</span><b>Trio</b><span class="line">Creators, viewers and brands. Rava is where all three overlap.</span></div>
+      <div class="row"><div class="tile inv"><svg><use href="#c2"/></svg></div><svg class="f32"><use href="#c2"/></svg><svg class="f16"><use href="#c2"/></svg><div class="lock"><svg><use href="#c2"/></svg><span>RAVA</span></div></div>
+    </article>
+    <article class="card">
+      <div class="stage"><svg><use href="#c3"/></svg></div>
+      <div class="cap"><span class="num">03</span><b>Huddle</b><span class="line">Creators of every size, big and small, close together.</span></div>
+      <div class="row"><div class="tile inv"><svg><use href="#c3"/></svg></div><svg class="f32"><use href="#c3"/></svg><svg class="f16"><use href="#c3"/></svg><div class="lock"><svg><use href="#c3"/></svg><span>RAVA</span></div></div>
+    </article>
+    <article class="card">
+      <div class="stage"><svg><use href="#c4"/></svg></div>
+      <div class="cap"><span class="num">04</span><b>Gathering</b><span class="line">Six people standing in one circle.</span></div>
+      <div class="row"><div class="tile inv"><svg><use href="#c4"/></svg></div><svg class="f32"><use href="#c4"/></svg><svg class="f16"><use href="#c4"/></svg><div class="lock"><svg><use href="#c4"/></svg><span>RAVA</span></div></div>
+    </article>
+    <article class="card">
+      <div class="stage"><svg><use href="#c5"/></svg></div>
+      <div class="cap"><span class="num">05</span><b>Constellation</b><span class="line">Creators linked into one network.</span></div>
+      <div class="row"><div class="tile inv"><svg><use href="#c5"/></svg></div><svg class="f32"><use href="#c5"/></svg><svg class="f16"><use href="#c5"/></svg><div class="lock"><svg><use href="#c5"/></svg><span>RAVA</span></div></div>
+    </article>
+    <article class="card">
+      <div class="stage"><svg><use href="#c6"/></svg></div>
+      <div class="cap"><span class="num">06</span><b>Spiral</b><span class="line">A community growing outward around one voice.</span></div>
+      <div class="row"><div class="tile inv"><svg><use href="#c6"/></svg></div><svg class="f32"><use href="#c6"/></svg><svg class="f16"><use href="#c6"/></svg><div class="lock"><svg><use href="#c6"/></svg><span>RAVA</span></div></div>
+    </article>
+    <article class="card">
+      <div class="stage"><svg><use href="#c7"/></svg></div>
+      <div class="cap"><span class="num">07</span><b>Amplify</b><span class="line">One voice, carried to more and more people.</span></div>
+      <div class="row"><div class="tile inv"><svg><use href="#c7"/></svg></div><svg class="f32"><use href="#c7"/></svg><svg class="f16"><use href="#c7"/></svg><div class="lock"><svg><use href="#c7"/></svg><span>RAVA</span></div></div>
+    </article>
+  </div>
+
+  <section>
+    <h2>Scorecard</h2>
+    <p class="hint">1–5 per criterion. "Says community" is how clearly the mark reads as people together.</p>
+    <table>
+      <tr><th></th><th>#</th><th>Mark</th><th class="n">Says community</th><th class="n">Simple</th><th class="n">Small sizes</th><th class="n">Distinctive</th><th class="n">Premium</th><th class="n">Total</th></tr>
+      <tr class="win"><td class="mk"><svg><use href="#c1"/></svg></td><td>01</td><td>Ripple</td><td class="n">5</td><td class="n">5</td><td class="n">4</td><td class="n">4</td><td class="n">5</td><td class="n tot">23</td></tr>
+      <tr><td class="mk"><svg><use href="#c2"/></svg></td><td>02</td><td>Trio</td><td class="n">4</td><td class="n">4</td><td class="n">4</td><td class="n">3</td><td class="n">4</td><td class="n tot">19</td></tr>
+      <tr><td class="mk"><svg><use href="#c3"/></svg></td><td>03</td><td>Huddle</td><td class="n">5</td><td class="n">3</td><td class="n">3</td><td class="n">4</td><td class="n">4</td><td class="n tot">19</td></tr>
+      <tr><td class="mk"><svg><use href="#c4"/></svg></td><td>04</td><td>Gathering</td><td class="n">5</td><td class="n">4</td><td class="n">3</td><td class="n">3</td><td class="n">3</td><td class="n tot">18</td></tr>
+      <tr><td class="mk"><svg><use href="#c5"/></svg></td><td>05</td><td>Constellation</td><td class="n">4</td><td class="n">3</td><td class="n">3</td><td class="n">3</td><td class="n">3</td><td class="n tot">16</td></tr>
+      <tr><td class="mk"><svg><use href="#c6"/></svg></td><td>06</td><td>Spiral</td><td class="n">4</td><td class="n">3</td><td class="n">2</td><td class="n">4</td><td class="n">5</td><td class="n tot">18</td></tr>
+      <tr><td class="mk"><svg><use href="#c7"/></svg></td><td>07</td><td>Amplify</td><td class="n">4</td><td class="n">4</td><td class="n">4</td><td class="n">3</td><td class="n">3</td><td class="n tot">18</td></tr>
+    </table>
+  </section>
+
+  <div class="pick">
+    <div class="duo">
+      <div class="tile plain"><svg><use href="#c1"/></svg></div>
+      <div class="tile inv"><svg><use href="#c1"/></svg></div>
+    </div>
+    <div>
+      <h3>Pick: 01 · Ripple</h3>
+      <p>It shows how influence actually works: one creator, the close circle around them, and the wider reach
+        beyond. It's pure dots, perfectly balanced, and reads as a community at a glance. Even at 16 px the centre and
+        the first ring hold up.</p>
+      <p>Runner-up: <b>03 · Huddle</b> if you want it warmer and more human, since circles of every size say "creators big
+        and small". Or <b>02 · Trio</b> if you want to show Rava's three sides: creators, viewers and brands.</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,5 +1,5 @@
 /**
- * Pure Instagram valuation math for /myacc (no I/O, unit-tested).
+ * Pure Instagram valuation math for /myvalue (no I/O, unit-tested).
  * Prices use India creator-rate benchmarks in INR.
  * Headline worth = annual brand-deal potential x SALE_MULTIPLIER (one-off sale estimate).
  */

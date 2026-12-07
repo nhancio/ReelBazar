@@ -32,6 +32,7 @@ export default function SuperAppLanding() {
         <div className="flex items-center gap-6 text-sm">
           <a href="#conductor" className="opacity-70 transition-opacity hover:opacity-100">Conductor</a>
           <a href="/myvalue" className="opacity-70 transition-opacity hover:opacity-100">Creator worth</a>
+          <a href="/forbrands" className="opacity-70 transition-opacity hover:opacity-100">For brands</a>
           <a
             href={APP_URL}
             className="rounded-full bg-[#211B14] px-5 py-2.5 font-semibold text-[#F3EFE7] transition-transform hover:-translate-y-0.5"
@@ -55,13 +56,13 @@ export default function SuperAppLanding() {
           </p>
           <div className="mt-9 flex flex-wrap gap-4">
             <a
-              href={APP_URL}
+              href="/myvalue"
               className="rounded-full bg-[#E8A33D] px-7 py-3.5 font-semibold text-[#2B1D0A] transition-transform hover:-translate-y-0.5"
             >
               I&apos;m a creator
             </a>
             <a
-              href={APP_URL}
+              href="/forbrands"
               className="rounded-full border border-[#211B14]/20 px-7 py-3.5 font-semibold transition-colors hover:bg-[#211B14] hover:text-[#F3EFE7]"
             >
               I&apos;m a brand

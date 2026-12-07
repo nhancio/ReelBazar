@@ -10,9 +10,9 @@ export default function Footer() {
         </div>
 
         <div className="flex gap-6 text-sm text-gray-500">
-          <a href="#" className="hover:text-white transition-colors">Privacy</a>
-          <a href="#" className="hover:text-white transition-colors">Terms</a>
-          <a href="#" className="hover:text-white transition-colors">Contact</a>
+          <a href="/privacy" className="hover:text-white transition-colors">Privacy</a>
+          <a href="/terms" className="hover:text-white transition-colors">Terms</a>
+          <a href="/forbrands" className="hover:text-white transition-colors">Contact</a>
         </div>
 
         <p className="text-gray-600 text-sm">
