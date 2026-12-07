@@ -96,6 +96,38 @@ export function verifyWebhookSignature(rawBody: string, signature: string, secre
 }
 
 /**
+ * Create a RazorpayX payout for creator earnings.
+ * Requires RAZORPAY_ACCOUNT_NUMBER and RAZORPAY_FUND_ACCOUNT_ID in addition to the API keys.
+ */
+export async function createPayout(input: {
+  amountInRupees: number;
+  upiId?: string | null;
+  referenceId: string;
+}): Promise<{ id: string }> {
+  const accountNumber = process.env.RAZORPAY_ACCOUNT_NUMBER;
+  const fundAccountId = process.env.RAZORPAY_FUND_ACCOUNT_ID;
+  if (!accountNumber || !fundAccountId) {
+    throw new Error('Razorpay payouts not configured. Set RAZORPAY_ACCOUNT_NUMBER and RAZORPAY_FUND_ACCOUNT_ID.');
+  }
+
+  const rp = razorpay() as unknown as {
+    payouts: { create: (options: Record<string, unknown>) => Promise<{ id: string }> };
+  };
+  const payout = await rp.payouts.create({
+    account_number: accountNumber,
+    fund_account_id: fundAccountId,
+    amount: Math.round(input.amountInRupees * 100),
+    currency: 'INR',
+    mode: 'UPI',
+    purpose: 'payout',
+    queue_if_low_balance: true,
+    reference_id: input.referenceId,
+    narration: 'Rava creator payout',
+  });
+  return { id: payout.id };
+}
+
+/**
  * Verify payment signature sent from client after standard Razorpay checkout.
  */
 export function verifyPaymentSignature(input: {

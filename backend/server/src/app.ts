@@ -19,6 +19,7 @@ import { instagramRouter } from './routes/instagram';
 import { brandsRouter } from './routes/brands';
 import { campaignsRouter } from './routes/campaigns';
 import { dealsRouter } from './routes/deals';
+import { ledgerRouter } from './routes/ledger';
 import { isProductionRuntime } from './orderLogic';
 
 initFirebaseAdmin();
@@ -228,6 +229,7 @@ apiRouter.use('/instagram', instagramRouter);
 apiRouter.use('/brands', brandsRouter);
 apiRouter.use('/campaigns', campaignsRouter);
 apiRouter.use('/deals', dealsRouter);
+apiRouter.use('/ledger', ledgerRouter);
 
 apiRouter.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
