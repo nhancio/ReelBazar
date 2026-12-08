@@ -1,11 +1,7 @@
 /**
- * Rava design tokens.
- *
- * Two persona themes share one scale:
- * - influencer: warm paper, ink, amber accent
- * - brand: deep navy, off-white, electric lime accent
- *
- * Use these as Tailwind arbitrary values (e.g. `bg-[${theme.bg}]`) or inline styles.
+ * Rava unified design tokens — shared across rava.one and app.rava.one.
+ * Palette: #FAFAFA canvas, #FFFFFF surface, #111111 obsidian, #171717 ink, #17BA85 emerald.
+ * Typography: Inter.
  */
 
 export interface PersonaTheme {
@@ -21,45 +17,45 @@ export interface PersonaTheme {
 
 export const personaThemes = {
   influencer: {
-    bg: '#FBF6EE',
-    surface: '#FFFDF8',
-    ink: '#211B14',
-    muted: '#7A6C5D',
-    accent: '#E8A33D',
-    accentInk: '#2B1D0A',
-    border: '#EADDC9',
-    glow: 'rgba(232, 163, 61, 0.25)',
+    bg: '#FAFAFA',
+    surface: '#FFFFFF',
+    ink: '#171717',
+    muted: '#666666',
+    accent: '#17BA85',
+    accentInk: '#FFFFFF',
+    border: '#EEEEEE',
+    glow: 'rgba(23, 186, 133, 0.14)',
   },
   brand: {
-    bg: '#0A101C',
-    surface: '#111A2B',
-    ink: '#F4F1E8',
-    muted: '#9AA7BD',
-    accent: '#C8F542',
-    accentInk: '#101A02',
-    border: '#22304A',
-    glow: 'rgba(200, 245, 66, 0.18)',
+    bg: '#FAFAFA',
+    surface: '#FFFFFF',
+    ink: '#171717',
+    muted: '#666666',
+    accent: '#17BA85',
+    accentInk: '#FFFFFF',
+    border: '#EEEEEE',
+    glow: 'rgba(23, 186, 133, 0.14)',
   },
 } satisfies Record<'influencer' | 'brand', PersonaTheme>;
 
 export const tokens = {
   space: { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, '2xl': 48 },
-  radius: { input: 12, card: 20, pill: 999 },
+  radius: { input: 8, card: 12, pill: 999 },
   type: {
-    display: 'ui-serif, Georgia, "Times New Roman", serif',
-    body: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
-    mono: 'ui-monospace, "SF Mono", Menlo, monospace',
+    display: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    body: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    mono: "ui-monospace, 'SF Mono', Menlo, monospace",
   },
   status: {
-    positive: '#3E9B6B',
+    positive: '#16B882',
     warning: '#D9932F',
-    danger: '#C6524A',
-    info: '#4F7FD6',
-    neutral: '#8B95A5',
+    danger: '#F45C44',
+    info: '#2563EB',
+    neutral: '#888888',
   },
   motion: {
     fast: '140ms',
-    base: '220ms',
+    base: '200ms',
     easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
   },
 } as const;

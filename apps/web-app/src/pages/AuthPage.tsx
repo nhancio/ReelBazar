@@ -3,6 +3,7 @@ import { auth, authPersistenceReady } from '../firebase';
 import { signInWithGoogle } from '../auth/googleSignIn';
 import { useAuth } from '../context/AuthContext';
 import { APP_NAME } from '@reelbazaar/config';
+import RavaLogo from '../components/RavaLogo';
 
 export default function AuthPage() {
   const { exitGuestMode, authError, clearAuthError } = useAuth();
@@ -29,14 +30,7 @@ export default function AuthPage() {
     <div className="grid min-h-screen w-full bg-[#fafafa] text-[#171717] lg:grid-cols-12">
       {/* Left Brand Panel (#111111 Obsidian) */}
       <aside className="hidden flex-col justify-between bg-[#111111] p-10 text-white lg:col-span-5 lg:flex">
-        <div className="flex items-center gap-2.5">
-          <svg className="h-[24px] w-[24px]" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-            <circle cx="11" cy="11" r="11" fill="#ffffff" />
-            <path d="M7.5 8.5L11 12L14.5 8.5" stroke="#111111" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            <line x1="8" y1="14.5" x2="14" y2="14.5" stroke="#111111" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-          <span className="text-[18px] font-medium tracking-[-0.3px]">{APP_NAME}</span>
-        </div>
+        <RavaLogo inverted />
 
         <div className="max-w-md">
           <span className="inline-flex items-center gap-2 rounded-full bg-[#17ba85]/15 px-3 py-1 text-[11.5px] font-medium text-[#17ba85]">
@@ -72,14 +66,7 @@ export default function AuthPage() {
       {/* Right Sign-in Panel */}
       <main className="flex flex-col items-center justify-center px-6 py-12 lg:col-span-7">
         <div className="w-full max-w-[380px]">
-          <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-            <svg className="h-[22px] w-[22px]" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-              <circle cx="11" cy="11" r="11" fill="#111111" />
-              <path d="M7.5 8.5L11 12L14.5 8.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              <line x1="8" y1="14.5" x2="14" y2="14.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-            <span className="text-[17px] font-medium tracking-[-0.3px]">{APP_NAME}</span>
-          </div>
+          <div className="mb-8 lg:hidden"><RavaLogo size="sm" /></div>
 
           <div className="rava-card p-7 sm:p-8">
             <h2 className="text-[22px] font-medium tracking-[-0.5px] text-[#171717]">

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { DM_Sans, Bodoni_Moda } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import { LANDING_ORIGIN } from '../lib/config';
 import { MEDIA } from '../lib/media';
 import {
@@ -10,26 +10,18 @@ import {
 } from '../lib/seo';
 import './globals.css';
 
-const dmSans = DM_Sans({
+const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-dm-sans',
+  variable: '--font-inter',
   weight: ['400', '500', '600', '700'],
-});
-
-const bodoni = Bodoni_Moda({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-bodoni',
-  style: ['normal', 'italic'],
-  weight: ['400', '500', '600', '700', '800', '900'],
 });
 
 const site = new URL(LANDING_ORIGIN);
 const logoUrl = new URL(MEDIA.logo, site);
 
 export const viewport: Viewport = {
-  themeColor: '#fce4f0',
+  themeColor: '#111111',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -38,7 +30,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: site,
   title: {
-    default: `${SITE_NAME} — Shop From Reels | Social Commerce for Fashion Brands`,
+    default: `${SITE_NAME} — Creator & Brand Management Platform`,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -47,7 +39,7 @@ export const metadata: Metadata = {
   authors: [{ name: SITE_NAME, url: LANDING_ORIGIN }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
-  category: 'shopping',
+  category: 'business',
   robots: {
     index: true,
     follow: true,
@@ -62,7 +54,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   manifest: '/site.webmanifest',
   icons: {
-    icon: [{ url: MEDIA.logo, type: 'image/jpeg' }],
+    icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
     apple: [{ url: MEDIA.logo, type: 'image/jpeg' }],
   },
   openGraph: {
@@ -70,7 +62,7 @@ export const metadata: Metadata = {
     locale: 'en_IN',
     url: site,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Shop From Reels | Social Commerce`,
+    title: `${SITE_NAME} — Creator & Brand Management Platform`,
     description: SITE_DESCRIPTION,
     images: [
       {
@@ -84,7 +76,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${SITE_NAME} — Shop From Reels`,
+    title: `${SITE_NAME} — Creator & Brand Management Platform`,
     description: SITE_DESCRIPTION,
     images: [logoUrl.toString()],
   },
@@ -102,8 +94,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${bodoni.variable} scroll-smooth`}>
-      <body className={dmSans.className}>
+    <html lang="en" className={`${inter.variable} scroll-smooth`}>
+      <body className={`${inter.className} bg-[#fafafa] text-[#171717] antialiased`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdScriptContent() }}

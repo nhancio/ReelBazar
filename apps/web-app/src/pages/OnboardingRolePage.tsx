@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { authApi, brandsApi } from '@reelbazaar/api';
 import type { Role } from '@reelbazaar/config';
+import RavaLogo from '../components/RavaLogo';
 
 const ROLE_CARDS: Array<{
   role: Role;
@@ -71,14 +72,7 @@ export default function OnboardingRolePage() {
     <div className="flex min-h-screen w-full flex-col bg-[#fafafa] text-[#171717]">
       {/* Minimal Top Bar */}
       <header className="flex h-[68px] items-center justify-between border-b border-[#f0f0f0] bg-white px-6">
-        <div className="flex items-center gap-2.5">
-          <svg className="h-[22px] w-[22px]" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-            <circle cx="11" cy="11" r="11" fill="#111111" />
-            <path d="M7.5 8.5L11 12L14.5 8.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            <line x1="8" y1="14.5" x2="14" y2="14.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-          <span className="text-[17px] font-medium tracking-[-0.3px] text-[#171717]">Rava</span>
-        </div>
+        <RavaLogo size="sm" />
         <span className="text-[12px] text-[#888888]">
           Signed in as <strong className="font-medium text-[#171717]">{user?.email || user?.name || 'Member'}</strong>
         </span>

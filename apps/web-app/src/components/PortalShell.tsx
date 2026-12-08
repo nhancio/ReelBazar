@@ -4,6 +4,7 @@ import { authApi, brandsApi } from '@reelbazaar/api';
 import { useAuth } from '../context/AuthContext';
 import { useRole } from '../context/RoleContext';
 import ConductorPanel from './ConductorPanel';
+import RavaLogo from './RavaLogo';
 import type { Role } from '@reelbazaar/config';
 
 export interface PortalNavItem {
@@ -200,15 +201,8 @@ export default function PortalShell({
       >
         {/* Brand */}
         <div className="flex items-center justify-between px-1 py-0.5">
-          <Link to={role === 'brand' ? '/brand' : '/influencer'} className="flex items-center gap-2.5">
-            <svg className="h-[22px] w-[22px] shrink-0" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-              <circle cx="11" cy="11" r="11" fill="#ffffff" />
-              <path d="M7.5 8.5L11 12L14.5 8.5" stroke="#111111" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              <line x1="8" y1="14.5" x2="14" y2="14.5" stroke="#111111" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-            <span className="text-[17px] font-medium leading-[22px] tracking-[-0.3px] text-white">
-              Rava
-            </span>
+          <Link to={role === 'brand' ? '/brand' : '/influencer'}>
+            <RavaLogo inverted size="sm" />
           </Link>
           <button
             type="button"

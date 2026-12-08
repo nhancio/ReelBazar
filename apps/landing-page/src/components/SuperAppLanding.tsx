@@ -1,153 +1,249 @@
 import { LANDING_ORIGIN } from '../lib/config';
+import RavaLogo from './RavaLogo';
 
 const APP_URL = LANDING_ORIGIN.replace(/^https?:\/\/(www\.)?/, 'https://app.');
 
 const creatorPoints = [
-  'Connect Instagram, X and LinkedIn in one place',
-  'Discover brand deals and get paid faster',
-  'Compliance, contracts and #ad disclosures handled',
-  'Conductor automates the busywork for you',
+  'Connect Instagram, X & LinkedIn with live audience metrics',
+  'Discover brand deals and receive escrowed payouts via RazorpayX',
+  'Store GST, PAN, contracts & #ad disclosures in Compliance Vault',
+  'Let Conductor AI draft pitches and chase follow-ups for approval',
 ];
 
 const brandPoints = [
-  'Launch activations and product drops in minutes',
-  'Find creators by niche, platform and fit',
-  'Brief, review deliverables and approve in one flow',
-  'Pay creators and track every campaign',
+  'Launch creator activations and product drops in minutes',
+  'Discover & invite vetted Indian creators by niche and fit score',
+  'Review deliverables, approve content, and release escrow in one flow',
+  'Track campaign performance and automate outreach with Conductor AI',
 ];
 
 const conductorPoints = [
-  { title: 'Proactive, not chatty', body: 'Conductor watches deadlines, new campaigns, payouts and compliance, then proposes the next move before you ask.' },
-  { title: 'One memory, every surface', body: 'Web, WhatsApp and LinkedIn share the same memory layer, so context follows you across channels.' },
-  { title: 'Human approval on actions', body: 'Emails, campaigns and payouts are drafted by Conductor and executed only after you approve.' },
+  {
+    index: '01',
+    title: 'Proactive, not chatty',
+    body: 'Conductor monitors deal deadlines, matching campaigns, escrow payouts, and compliance expiries — proposing the next move before you ask.',
+  },
+  {
+    index: '02',
+    title: 'One memory, every surface',
+    body: 'Web portal, WhatsApp, and LinkedIn share one unified memory layer so campaign context follows you everywhere.',
+  },
+  {
+    index: '03',
+    title: 'Human approval on every action',
+    body: 'Outreach pitches, campaign invites, and payouts are drafted by Conductor and executed only after you click Approve.',
+  },
 ];
 
 export default function SuperAppLanding() {
   return (
-    <main className="min-h-screen bg-[#F3EFE7] text-[#211B14]">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <span className="text-xl font-semibold tracking-tight" style={{ fontFamily: 'var(--font-bodoni), Georgia, serif' }}>
-          Rava
-        </span>
-        <div className="flex items-center gap-6 text-sm">
-          <a href="#conductor" className="opacity-70 transition-opacity hover:opacity-100">Conductor</a>
-          <a href="/myvalue" className="opacity-70 transition-opacity hover:opacity-100">Creator worth</a>
-          <a href="/forbrands" className="opacity-70 transition-opacity hover:opacity-100">For brands</a>
-          <a
-            href={APP_URL}
-            className="rounded-full bg-[#211B14] px-5 py-2.5 font-semibold text-[#F3EFE7] transition-transform hover:-translate-y-0.5"
-          >
-            Open app
+    <main className="min-h-screen bg-[#fafafa] text-[#171717]">
+      {/* Unified Top Navigation */}
+      <header className="sticky top-0 z-30 border-b border-[#eeeeee] bg-[#fafafa]/90 backdrop-blur-md">
+        <nav className="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-6">
+          <a href="/" aria-label="Rava Home">
+            <RavaLogo />
           </a>
-        </div>
-      </nav>
 
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 pb-20 pt-12 lg:grid-cols-[1.2fr_0.8fr]">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#8A7A63]">The AI agency for creators & brands</p>
-          <h1 className="mt-4 text-5xl leading-[1.05] sm:text-6xl lg:text-7xl" style={{ fontFamily: 'var(--font-bodoni), Georgia, serif' }}>
+          <div className="flex items-center gap-6 text-[13px] font-medium text-[#555555]">
+            <a href="#conductor" className="hidden transition-colors hover:text-[#171717] sm:inline">
+              Conductor AI
+            </a>
+            <a href="/myvalue" className="transition-colors hover:text-[#171717]">
+              Creator Worth
+            </a>
+            <a href="/forbrands" className="hidden transition-colors hover:text-[#171717] sm:inline">
+              For Brands
+            </a>
+            <a
+              href={APP_URL}
+              className="inline-flex h-[36px] items-center rounded-[8px] bg-[#111111] px-4 text-[13px] font-medium text-white shadow-sm transition-colors hover:bg-[#2b2b2b]"
+            >
+              Open Portal →
+            </a>
+          </div>
+        </nav>
+      </header>
+
+      {/* Hero */}
+      <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-20 pt-14 lg:grid-cols-12 lg:pt-20">
+        <div className="lg:col-span-7">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#eeeeee] bg-white px-3.5 py-1.5 text-[11.5px] font-medium text-[#555555] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <span className="h-2 w-2 rounded-full bg-[#17ba85]" />
+            Influencer &amp; Brand Management Platform · India
+          </div>
+
+          <h1 className="mt-6 text-[40px] font-semibold leading-[1.06] tracking-[-0.035em] text-[#171717] sm:text-[56px]">
             Brand deals,
             <br />
-            <em>handled</em> by an agent.
+            <span className="text-[#17ba85]">handled</span> by an agent.
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#5C5145]">
-            Rava is the super app for influencers and brands: discover deals, launch campaigns, get paid faster and stay
-            compliant, with Conductor doing the running around.
+
+          <p className="mt-5 max-w-xl text-[16px] leading-[1.65] text-[#666666]">
+            Rava is the unified web portal for Indian creators and brands — discover campaigns,
+            manage deliverables, settle escrowed payouts, and stay compliant with Conductor AI.
           </p>
-          <div className="mt-9 flex flex-wrap gap-4">
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href={APP_URL}
+              className="inline-flex h-[44px] items-center gap-2 rounded-[8px] bg-[#111111] px-6 text-[13.5px] font-medium text-white shadow-sm transition-colors hover:bg-[#2b2b2b]"
+            >
+              Launch Web Portal →
+            </a>
             <a
               href="/myvalue"
-              className="rounded-full bg-[#E8A33D] px-7 py-3.5 font-semibold text-[#2B1D0A] transition-transform hover:-translate-y-0.5"
+              className="inline-flex h-[44px] items-center gap-2 rounded-[8px] border border-[#dddddd] bg-white px-5 text-[13.5px] font-medium text-[#171717] transition-colors hover:border-[#bbbbbb] hover:bg-[#f5f5f5]"
             >
-              I&apos;m a creator
+              Check Instagram Worth
             </a>
-            <a
-              href="/forbrands"
-              className="rounded-full border border-[#211B14]/20 px-7 py-3.5 font-semibold transition-colors hover:bg-[#211B14] hover:text-[#F3EFE7]"
-            >
-              I&apos;m a brand
-            </a>
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] text-[#888888]">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#17ba85]" />
+              Escrowed RazorpayX Payouts
+            </span>
+            <span>Free for Creators</span>
+            <span>Creator Studio &amp; Brand Workspace</span>
           </div>
         </div>
 
-        <div className="relative">
-          <div className="rotate-2 rounded-[32px] bg-[#0A101C] p-7 text-[#F4F1E8] shadow-[0_30px_60px_rgba(10,16,28,0.25)]">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#C8F542]">Conductor</p>
-            <p className="mt-4 text-lg leading-snug" style={{ fontFamily: 'var(--font-bodoni), Georgia, serif' }}>
-              3 brand campaigns match your niche. I drafted pitches for the two with the best rates.
+        {/* Right Hero Preview Card (Matches Portal #111111 Obsidian System) */}
+        <div className="lg:col-span-5">
+          <div className="rounded-[16px] border border-[#242424] bg-[#111111] p-6 text-white shadow-[0_24px_60px_-16px_rgba(17,17,17,0.35)]">
+            <div className="flex items-center justify-between border-b border-[#242424] pb-4">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-[#17ba85]" />
+                <span className="text-[12px] font-semibold tracking-wide text-[#e5e5e5]">
+                  Conductor AI · Approval Inbox
+                </span>
+              </div>
+              <span className="rounded-full bg-[#17ba85]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#17ba85]">
+                3 pending
+              </span>
+            </div>
+
+            <p className="mt-4 text-[14.5px] leading-[1.55] text-[#e5e5e5]">
+              3 brand campaigns match your audience niche. I drafted rate-card pitches and prepared your escrow release.
             </p>
-            <div className="mt-5 space-y-2 text-sm">
-              <div className="rounded-xl bg-white/5 px-3.5 py-2.5">Approve pitch → House of Masaba</div>
-              <div className="rounded-xl bg-white/5 px-3.5 py-2.5">Approve pitch → Nykaa Fashion</div>
-              <div className="rounded-xl bg-[#C8F542] px-3.5 py-2.5 font-semibold text-[#101A02]">Review 1 payout ready</div>
+
+            <div className="mt-5 space-y-2.5 text-[13px]">
+              <div className="flex items-center justify-between rounded-[10px] border border-[#242424] bg-[#171717] px-3.5 py-2.5">
+                <span className="text-[#e5e5e5]">Approve pitch → House of Masaba</span>
+                <span className="text-[11px] font-medium text-[#17ba85]">94% fit</span>
+              </div>
+              <div className="flex items-center justify-between rounded-[10px] border border-[#242424] bg-[#171717] px-3.5 py-2.5">
+                <span className="text-[#e5e5e5]">Approve pitch → Nykaa Fashion</span>
+                <span className="text-[11px] font-medium text-[#17ba85]">91% fit</span>
+              </div>
+              <div className="flex items-center justify-between rounded-[10px] bg-[#17ba85] px-3.5 py-2.5 font-medium text-white">
+                <span>Release escrow payout</span>
+                <span className="tabular-nums">₹1,84,500</span>
+              </div>
             </div>
           </div>
-          <div className="absolute -bottom-6 -left-6 -rotate-3 rounded-3xl bg-[#FBF6EE] p-5 shadow-[0_18px_40px_rgba(33,27,20,0.12)]">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8A7A63]">This month</p>
-            <p className="mt-1 text-3xl" style={{ fontFamily: 'var(--font-bodoni), Georgia, serif' }}>₹1,84,500</p>
-            <p className="text-xs text-[#7A6C5D]">earned across 6 deals</p>
-          </div>
         </div>
       </section>
 
+      {/* Two Workspaces */}
       <section className="mx-auto grid max-w-6xl gap-5 px-6 pb-20 md:grid-cols-2">
-        <article className="rounded-[32px] bg-[#FBF6EE] p-8 ring-1 ring-[#EADDC9]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#8A7A63]">For creators</p>
-          <h2 className="mt-3 text-3xl" style={{ fontFamily: 'var(--font-bodoni), Georgia, serif' }}>
-            Your one-stop creator business
-          </h2>
-          <ul className="mt-6 space-y-3">
-            {creatorPoints.map((p) => (
-              <li key={p} className="flex gap-3 text-[15px] leading-relaxed text-[#5C5145]">
-                <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#E8A33D]" />
-                {p}
-              </li>
-            ))}
-          </ul>
+        <article className="flex flex-col justify-between rounded-[16px] border border-[#eeeeee] bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div>
+            <span className="inline-flex rounded-full bg-[#f4f4f4] px-3 py-1 text-[11px] font-semibold text-[#555555]">
+              Creator Studio
+            </span>
+            <h2 className="mt-4 text-[24px] font-semibold tracking-[-0.025em] text-[#171717]">
+              Your complete creator business
+            </h2>
+            <ul className="mt-5 space-y-3 text-[13.5px] text-[#555555]">
+              {creatorPoints.map((p) => (
+                <li key={p} className="flex items-start gap-2.5">
+                  <span className="mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#17ba85]" />
+                  <span>{p}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="mt-7 flex items-center gap-3">
+            <a
+              href={APP_URL}
+              className="inline-flex h-[38px] items-center rounded-[8px] bg-[#111111] px-4 text-[13px] font-medium text-white hover:bg-[#2b2b2b]"
+            >
+              Open Creator Studio →
+            </a>
+            <a href="/myvalue" className="text-[13px] font-medium text-[#666666] hover:text-[#171717]">
+              Free rate card
+            </a>
+          </div>
         </article>
 
-        <article className="rounded-[32px] bg-[#0A101C] p-8 text-[#F4F1E8]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#C8F542]">For brands</p>
-          <h2 className="mt-3 text-3xl" style={{ fontFamily: 'var(--font-bodoni), Georgia, serif' }}>
-            Launch room for every activation
-          </h2>
-          <ul className="mt-6 space-y-3">
-            {brandPoints.map((p) => (
-              <li key={p} className="flex gap-3 text-[15px] leading-relaxed text-[#C9D2E0]">
-                <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C8F542]" />
-                {p}
-              </li>
-            ))}
-          </ul>
+        <article className="flex flex-col justify-between rounded-[16px] border border-[#242424] bg-[#111111] p-8 text-white">
+          <div>
+            <span className="inline-flex rounded-full bg-[#17ba85]/15 px-3 py-1 text-[11px] font-semibold text-[#17ba85]">
+              Brand Workspace
+            </span>
+            <h2 className="mt-4 text-[24px] font-semibold tracking-[-0.025em] text-white">
+              Launch &amp; scale creator campaigns
+            </h2>
+            <ul className="mt-5 space-y-3 text-[13.5px] text-[#cccccc]">
+              {brandPoints.map((p) => (
+                <li key={p} className="flex items-start gap-2.5">
+                  <span className="mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#17ba85]" />
+                  <span>{p}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="mt-7 flex items-center gap-3">
+            <a
+              href={APP_URL}
+              className="inline-flex h-[38px] items-center rounded-[8px] bg-[#17ba85] px-4 text-[13px] font-medium text-white hover:bg-[#14a374]"
+            >
+              Open Brand Workspace →
+            </a>
+            <a href="/forbrands" className="text-[13px] font-medium text-[#aaaaaa] hover:text-white">
+              Talk to sales
+            </a>
+          </div>
         </article>
       </section>
 
-      <section id="conductor" className="border-y border-[#211B14]/10 bg-[#EDE6D8]">
-        <div className="mx-auto max-w-6xl px-6 py-20">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#8A7A63]">Meet Conductor</p>
-          <h2 className="mt-3 max-w-2xl text-4xl leading-tight sm:text-5xl" style={{ fontFamily: 'var(--font-bodoni), Georgia, serif' }}>
-            An agent that works the deal while you create.
-          </h2>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {conductorPoints.map((c) => (
-              <article key={c.title} className="rounded-3xl bg-[#FBF6EE] p-6 ring-1 ring-[#EADDC9]">
-                <h3 className="text-lg font-semibold">{c.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#5C5145]">{c.body}</p>
-              </article>
+      {/* Conductor AI Section */}
+      <section id="conductor" className="mx-auto max-w-6xl px-6 pb-20">
+        <div className="rounded-[16px] border border-[#eeeeee] bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-10">
+          <div className="max-w-xl">
+            <span className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#17ba85]">
+              Conductor AI
+            </span>
+            <h2 className="mt-2 text-[26px] font-semibold tracking-[-0.03em] text-[#171717]">
+              An agent that runs operations — with you in control.
+            </h2>
+          </div>
+
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {conductorPoints.map((pt) => (
+              <div key={pt.title} className="rounded-[12px] border border-[#eeeeee] bg-[#fafafa] p-5">
+                <span className="text-[11.5px] font-semibold text-[#17ba85]">{pt.index}</span>
+                <h3 className="mt-2 text-[15px] font-semibold text-[#171717]">{pt.title}</h3>
+                <p className="mt-1.5 text-[13px] leading-[1.6] text-[#666666]">{pt.body}</p>
+              </div>
             ))}
           </div>
-          <p className="mt-8 text-sm text-[#7A6C5D]">
-            Same agent on web, WhatsApp and LinkedIn. Same memory everywhere.
-          </p>
         </div>
       </section>
 
-      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-10 text-sm text-[#7A6C5D]">
-        <span>© {new Date().getFullYear()} Rava. Built for creators and brands.</span>
-        <div className="flex gap-5">
-          <a href="/terms" className="hover:text-[#211B14]">Terms</a>
-          <a href="/privacy" className="hover:text-[#211B14]">Privacy</a>
-          <a href="/delete-account" className="hover:text-[#211B14]">Delete account</a>
+      {/* Unified Footer */}
+      <footer className="border-t border-[#eeeeee] bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-7 text-[12px] text-[#888888]">
+          <RavaLogo size="sm" />
+          <div className="flex flex-wrap items-center gap-5">
+            <a href="/myvalue" className="hover:text-[#171717]">Creator Worth</a>
+            <a href="/forbrands" className="hover:text-[#171717]">For Brands</a>
+            <a href="/privacy" className="hover:text-[#171717]">Privacy</a>
+            <a href="/terms" className="hover:text-[#171717]">Terms</a>
+            <a href={APP_URL} className="font-medium text-[#171717]">app.rava.one</a>
+          </div>
         </div>
       </footer>
     </main>

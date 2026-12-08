@@ -1,6 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { API_BASE_URL, LANDING_ORIGIN } from "../lib/config";
+import RavaLogo from "./RavaLogo";
 
 interface CreatorStats {
   username: string;
@@ -65,17 +66,15 @@ function getCreatorTier(followers: number): { label: string; percentile: string 
 
 function getEngagementHealth(rate: number): { label: string; fillPct: number; accent: string } {
   const pctVal = rate * 100;
-  if (pctVal >= 5) return { label: "Elite", fillPct: 94, accent: "#C8F542" };
-  if (pctVal >= 3) return { label: "Strong", fillPct: 74, accent: "#C8F542" };
-  if (pctVal >= 1.5) return { label: "Healthy", fillPct: 50, accent: "#E8A33D" };
-  return { label: "Developing", fillPct: 26, accent: "#E8A33D" };
+  if (pctVal >= 5) return { label: "Elite", fillPct: 94, accent: "#17BA85" };
+  if (pctVal >= 3) return { label: "Strong", fillPct: 74, accent: "#17BA85" };
+  if (pctVal >= 1.5) return { label: "Healthy", fillPct: 52, accent: "#17BA85" };
+  return { label: "Developing", fillPct: 28, accent: "#F45C44" };
 }
 
-/** Clearly-labelled benchmark presets so visitors can explore the valuation engine immediately. */
-const SAMPLES: Record<"micro" | "fashion" | "macro", { label: string; sub: string; data: CardData }> = {
+const SAMPLES: Record<"micro" | "fashion" | "macro", { label: string; data: CardData }> = {
   micro: {
     label: "Micro · 48K",
-    sub: "Lifestyle & skincare",
     data: {
       sample: true,
       stats: {
@@ -111,7 +110,6 @@ const SAMPLES: Record<"micro" | "fashion" | "macro", { label: string; sub: strin
   },
   fashion: {
     label: "Fashion · 248K",
-    sub: "Editorial & styling",
     data: {
       sample: true,
       stats: {
@@ -147,7 +145,6 @@ const SAMPLES: Record<"micro" | "fashion" | "macro", { label: string; sub: strin
   },
   macro: {
     label: "Macro · 1.1M",
-    sub: "Luxury & culture",
     data: {
       sample: true,
       stats: {
@@ -184,9 +181,7 @@ const SAMPLES: Record<"micro" | "fashion" | "macro", { label: string; sub: strin
 };
 
 const SAMPLE = SAMPLES.fashion.data;
-
-const SERIF = "Didot, 'Bodoni 72', 'Bodoni MT', Georgia, serif";
-const SANS = "'DM Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif";
+const SANS = "'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif";
 const APP_URL = LANDING_ORIGIN.replace(/^https?:\/\/(www\.)?/, "https://app.");
 
 function barcodeBars(username: string, x: number, y: number, h: number): string {
@@ -196,36 +191,35 @@ function barcodeBars(username: string, x: number, y: number, h: number): string 
     const code = username.charCodeAt(i % Math.max(username.length, 1)) + i * 7;
     const w = 2 + (code % 4);
     if (i % 3 !== 1) {
-      bars.push(`<rect x="${cx}" y="${y}" width="${w}" height="${h}" fill="rgba(245,241,232,0.45)" rx="1"/>`);
+      bars.push(`<rect x="${cx}" y="${y}" width="${w}" height="${h}" fill="rgba(255,255,255,0.35)" rx="1"/>`);
     }
     cx += w + 3 + (code % 4);
   }
   return bars.join("");
 }
 
-/** Luxury Obsidian Story-format (1080x1920) creator valuation card, rendered to PNG for sharing. */
+/** Unified Rava Obsidian (1080x1920) Story PNG card matching rava.one & app.rava.one. */
 export function cardSvg(card: CardData): string {
   const { stats: s, valuation: v } = card;
   const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const W = 1080;
   const H = 1920;
   const M = 76;
-  const bg = "#0B0F17";
-  const surface = "#131A26";
-  const ivory = "#F6F2EA";
-  const muted = "#9CA3AF";
-  const gold = "#E8A33D";
-  const lime = "#C8F542";
+  const bg = "#111111";
+  const surface = "#181818";
+  const white = "#FFFFFF";
+  const muted = "#999999";
+  const emerald = "#17BA85";
   const handle = `@${s.username}`;
   const tier = getCreatorTier(s.followers);
-  const handleSize = Math.max(40, Math.min(68, (W - 2 * M - 120) / (handle.length * 0.56)));
+  const handleSize = Math.max(40, Math.min(64, (W - 2 * M - 120) / (handle.length * 0.56)));
   const worthText = compactInr(v.accountWorth);
-  const worthSize = Math.min(184, (W - 2 * M - 120) / (worthText.length * 0.55));
+  const worthSize = Math.min(176, (W - 2 * M - 120) / (worthText.length * 0.56));
 
   const rateCards: Array<[string, number, string]> = [
-    ["1 REEL", v.perReel, lime],
-    ["1 POST", v.perPost, gold],
-    ["1 STORY", v.perStory, ivory],
+    ["1 REEL", v.perReel, emerald],
+    ["1 POST", v.perPost, white],
+    ["1 STORY", v.perStory, muted],
   ];
 
   const cardW = (W - 2 * M - 88 - 40) / 3;
@@ -233,10 +227,10 @@ export function cardSvg(card: CardData): string {
     .map(([label, price, accent], i) => {
       const rx = M + 44 + i * (cardW + 20);
       const ry = 1015;
-      return `<rect x="${rx}" y="${ry}" width="${cardW}" height="196" rx="24" fill="${surface}" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+      return `<rect x="${rx}" y="${ry}" width="${cardW}" height="196" rx="20" fill="${surface}" stroke="#262626" stroke-width="1.5"/>
 <circle cx="${rx + 28}" cy="${ry + 44}" r="6" fill="${accent}"/>
-<text x="${rx + 46}" y="${ry + 51}" font-family="${SANS}" font-size="22" font-weight="600" letter-spacing="4" fill="${muted}">${label}</text>
-<text x="${rx + 28}" y="${ry + 148}" font-family="${SERIF}" font-size="48" fill="${ivory}">${esc(inr(price))}</text>`;
+<text x="${rx + 46}" y="${ry + 51}" font-family="${SANS}" font-size="22" font-weight="600" letter-spacing="3" fill="${muted}">${label}</text>
+<text x="${rx + 28}" y="${ry + 148}" font-family="${SANS}" font-size="44" font-weight="600" fill="${white}">${esc(inr(price))}</text>`;
     })
     .join("");
 
@@ -250,39 +244,34 @@ export function cardSvg(card: CardData): string {
   const statSvg = statItems
     .map(([k, val], i) => {
       const sx = M + 44 + i * statW;
-      return `<text x="${sx}" y="1330" font-family="${SANS}" font-size="20" font-weight="600" letter-spacing="3" fill="${muted}">${k}</text>
-<text x="${sx}" y="1392" font-family="${SERIF}" font-size="44" fill="${ivory}">${esc(val)}</text>`;
+      return `<text x="${sx}" y="1330" font-family="${SANS}" font-size="20" font-weight="600" letter-spacing="2.5" fill="${muted}">${k}</text>
+<text x="${sx}" y="1392" font-family="${SANS}" font-size="40" font-weight="600" fill="${white}">${esc(val)}</text>`;
     })
     .join("");
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-<defs>
-  <radialGradient id="glow" cx="85%" cy="10%" r="60%">
-    <stop offset="0%" stop-color="#E8A33D" stop-opacity="0.22"/>
-    <stop offset="55%" stop-color="#C8F542" stop-opacity="0.06"/>
-    <stop offset="100%" stop-color="#0B0F17" stop-opacity="0"/>
-  </radialGradient>
-</defs>
 <rect width="${W}" height="${H}" fill="${bg}"/>
-<rect width="${W}" height="${H}" fill="url(#glow)"/>
-<rect x="${M}" y="${M}" width="${W - 2 * M}" height="${H - 2 * M}" rx="44" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
-<text x="${M + 44}" y="${M + 92}" font-family="${SERIF}" font-size="48" font-weight="700" fill="${ivory}">Rava</text>
-<rect x="${W - M - 310}" y="${M + 48}" width="266" height="52" rx="26" fill="rgba(200,245,66,0.12)" stroke="rgba(200,245,66,0.35)" stroke-width="1"/>
-<text x="${W - M - 177}" y="${M + 82}" text-anchor="middle" font-family="${SANS}" font-size="20" font-weight="600" letter-spacing="3" fill="${lime}">${esc(tier.label.toUpperCase())}</text>
-<line x1="${M + 44}" y1="${M + 144}" x2="${W - M - 44}" y2="${M + 144}" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
-<text x="${M + 44}" y="${M + 266}" font-family="${SANS}" font-size="${handleSize}" font-weight="600" fill="${ivory}">${esc(handle)}</text>
-<text x="${M + 44}" y="${M + 320}" font-family="${SANS}" font-size="24" letter-spacing="2" fill="${muted}">${tier.percentile.toUpperCase()} · ${s.source === "instagram_login" ? "VERIFIED INSTAGRAM INSIGHTS" : "PUBLIC PROFILE ESTIMATE"}</text>
-<text x="${M + 44}" y="${M + 490}" font-family="${SANS}" font-size="24" font-weight="700" letter-spacing="6" fill="${gold}">ESTIMATED ACCOUNT WORTH</text>
-<text x="${M + 44}" y="${M + 675}" font-family="${SERIF}" font-size="${worthSize}" fill="${ivory}">${esc(worthText)}</text>
-<text x="${M + 44}" y="${M + 742}" font-family="${SANS}" font-size="26" fill="${muted}">Monthly potential ${esc(inr(v.monthlyPotential))} · ${esc(v.monthlyAssumption)}</text>
-<text x="${M + 44}" y="975" font-family="${SANS}" font-size="22" font-weight="600" letter-spacing="5" fill="${muted}">RECOMMENDED BRAND RATES</text>
+<rect x="${M}" y="${M}" width="${W - 2 * M}" height="${H - 2 * M}" rx="36" fill="#141414" stroke="#242424" stroke-width="1.5"/>
+<rect x="${M + 44}" y="${M + 46}" width="54" height="54" rx="14" fill="#FFFFFF"/>
+<text x="${M + 71}" y="${M + 86}" text-anchor="middle" font-family="${SANS}" font-size="36" font-weight="700" fill="#111111">R</text>
+<circle cx="${M + 88}" cy="${M + 58}" r="5" fill="${emerald}"/>
+<text x="${M + 118}" y="${M + 86}" font-family="${SANS}" font-size="40" font-weight="600" letter-spacing="-1" fill="${white}">Rava</text>
+<rect x="${W - M - 310}" y="${M + 48}" width="266" height="50" rx="25" fill="rgba(23,186,133,0.14)" stroke="rgba(23,186,133,0.35)" stroke-width="1"/>
+<text x="${W - M - 177}" y="${M + 80}" text-anchor="middle" font-family="${SANS}" font-size="19" font-weight="600" letter-spacing="2.5" fill="${emerald}">${esc(tier.label.toUpperCase())}</text>
+<line x1="${M + 44}" y1="${M + 144}" x2="${W - M - 44}" y2="${M + 144}" stroke="#242424" stroke-width="1"/>
+<text x="${M + 44}" y="${M + 266}" font-family="${SANS}" font-size="${handleSize}" font-weight="600" fill="${white}">${esc(handle)}</text>
+<text x="${M + 44}" y="${M + 320}" font-family="${SANS}" font-size="23" letter-spacing="2" fill="${muted}">${tier.percentile.toUpperCase()} · ${s.source === "instagram_login" ? "VERIFIED INSTAGRAM INSIGHTS" : "PUBLIC PROFILE ESTIMATE"}</text>
+<text x="${M + 44}" y="${M + 490}" font-family="${SANS}" font-size="23" font-weight="600" letter-spacing="5" fill="${emerald}">ESTIMATED ACCOUNT WORTH</text>
+<text x="${M + 44}" y="${M + 670}" font-family="${SANS}" font-size="${worthSize}" font-weight="600" letter-spacing="-4" fill="${white}">${esc(worthText)}</text>
+<text x="${M + 44}" y="${M + 740}" font-family="${SANS}" font-size="25" fill="${muted}">Monthly potential ${esc(inr(v.monthlyPotential))} · ${esc(v.monthlyAssumption)}</text>
+<text x="${M + 44}" y="975" font-family="${SANS}" font-size="21" font-weight="600" letter-spacing="4" fill="${muted}">RECOMMENDED BRAND RATES</text>
 <g>${rateSvg}</g>
-<line x1="${M + 44}" y1="1266" x2="${W - M - 44}" y2="1266" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+<line x1="${M + 44}" y1="1266" x2="${W - M - 44}" y2="1266" stroke="#242424" stroke-width="1"/>
 <g>${statSvg}</g>
-<line x1="${M + 44}" y1="1450" x2="${W - M - 44}" y2="1450" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+<line x1="${M + 44}" y1="1450" x2="${W - M - 44}" y2="1450" stroke="#242424" stroke-width="1"/>
 ${barcodeBars(s.username, M + 44, 1545, 76)}
-<text x="${M + 44}" y="1690" font-family="${SANS}" font-size="30" font-weight="700" letter-spacing="2" fill="${ivory}">rava.one/myvalue</text>
-<text x="${W - M - 44}" y="1690" text-anchor="end" font-family="${SANS}" font-size="22" letter-spacing="2" fill="${gold}">GET YOUR CARD →</text>
+<text x="${M + 44}" y="1690" font-family="${SANS}" font-size="30" font-weight="600" fill="${white}">rava.one/myvalue</text>
+<text x="${W - M - 44}" y="1690" text-anchor="end" font-family="${SANS}" font-size="22" font-weight="600" fill="${emerald}">GET YOUR CARD →</text>
 <text x="${M + 44}" y="1748" font-family="${SANS}" font-size="19" letter-spacing="1.5" fill="${muted}">INDIA CREATOR-RATE BENCHMARKS · ESTIMATE ONLY</text>
 </svg>`;
 }
@@ -338,7 +327,7 @@ export default function MyValue() {
             ? serverMsg ||
                 "Couldn’t read that public profile right now. It may be private or rate-limited — try again shortly or connect Instagram."
             : serverMsg ||
-                "Live Instagram login is being activated on the server. Explore the interactive creator benchmarks in the meantime."
+                "Live Instagram login is being activated on the server. Explore the interactive creator benchmarks on the right."
         );
       }
       throw new Error(
@@ -437,7 +426,7 @@ export default function MyValue() {
       if (!res.ok || !data.url) {
         throw new Error(
           data.error ||
-            "Instagram OAuth is not configured yet (Meta app keys pending). Explore the live benchmark presets on the right."
+            "Instagram OAuth is pending Meta app keys on the server. Explore the live benchmark presets on the right."
         );
       }
       window.location.href = data.url as string;
@@ -514,64 +503,56 @@ If it's a fit, reply with the brief and I'll start this week.
   const health = getEngagementHealth(s.engagementRate);
 
   return (
-    <main className="mv-page min-h-screen bg-[#F3EFE7] text-[#211B14] selection:bg-[#E8A33D]/30">
-      {/* Top Navigation */}
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <div className="flex items-center gap-3.5">
-          <a
-            href="/"
-            className="text-2xl font-semibold tracking-tight text-[#211B14] transition-opacity hover:opacity-80"
-            style={{ fontFamily: "var(--font-bodoni), Georgia, serif" }}
-          >
-            Rava
-          </a>
-          <span className="h-4 w-px bg-[#211B14]/15" aria-hidden="true" />
-          <span className="hidden text-xs font-medium tracking-wide text-[#7A6C5D] sm:inline">
-            Creator Valuation
-          </span>
-        </div>
+    <main className="min-h-screen bg-[#fafafa] text-[#171717]">
+      {/* Unified Top Navigation (identical to rava.one & app.rava.one) */}
+      <header className="sticky top-0 z-30 border-b border-[#eeeeee] bg-[#fafafa]/90 backdrop-blur-md">
+        <nav className="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-6">
+          <div className="flex items-center gap-3.5">
+            <a href="/" aria-label="Rava Home">
+              <RavaLogo />
+            </a>
+            <span className="h-4 w-px bg-[#e5e5e5]" aria-hidden="true" />
+            <span className="hidden text-[12px] font-medium text-[#777777] sm:inline">
+              Creator Valuation
+            </span>
+          </div>
 
-        <nav className="flex items-center gap-5 text-sm">
-          <a
-            href="/forbrands"
-            className="hidden text-[#5C5145] transition-colors hover:text-[#211B14] sm:inline"
-          >
-            For brands
-          </a>
-          <a
-            href={APP_URL}
-            className="rounded-full bg-[#211B14] px-5 py-2.5 text-xs font-semibold tracking-wide text-[#F3EFE7] transition-all hover:-translate-y-0.5 hover:bg-[#0B0F17]"
-          >
-            Open app
-          </a>
+          <div className="flex items-center gap-5 text-[13px] font-medium text-[#555555]">
+            <a href="/forbrands" className="hidden transition-colors hover:text-[#171717] sm:inline">
+              For Brands
+            </a>
+            <a
+              href={APP_URL}
+              className="inline-flex h-[36px] items-center rounded-[8px] bg-[#111111] px-4 text-[13px] font-medium text-white shadow-sm transition-colors hover:bg-[#2b2b2b]"
+            >
+              Open Portal →
+            </a>
+          </div>
         </nav>
       </header>
 
-      {/* Main Split Studio */}
-      <section className="mx-auto grid max-w-6xl items-start gap-12 px-6 pb-20 pt-6 lg:grid-cols-12 lg:gap-10 lg:pt-10">
+      {/* Main 2-Column Split Studio */}
+      <section className="mx-auto grid max-w-6xl items-start gap-10 px-6 pb-16 pt-10 lg:grid-cols-12 lg:pt-12">
         {/* Left Column — Input & Controls */}
-        <div className="lg:col-span-5 lg:pt-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#211B14]/10 bg-[#FBF7F0] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7A6C5D]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#E8A33D]" />
+        <div className="lg:col-span-5 lg:pt-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#eeeeee] bg-white px-3.5 py-1.5 text-[11.5px] font-medium text-[#555555] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <span className="h-2 w-2 rounded-full bg-[#17ba85]" />
             Free · No Signup · India Benchmarks
           </div>
 
-          <h1
-            className="mt-6 text-[2.75rem] font-medium leading-[1.02] tracking-[-0.02em] text-[#1A1510] sm:text-[3.4rem]"
-            style={{ fontFamily: "var(--font-bodoni), Georgia, serif" }}
-          >
-            Know what your Instagram <em className="italic text-[#B97A1B]">is worth.</em>
+          <h1 className="mt-5 text-[36px] font-semibold leading-[1.08] tracking-[-0.035em] text-[#171717] sm:text-[44px]">
+            Know what your Instagram <span className="text-[#17ba85]">is worth.</span>
           </h1>
 
-          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#5C5145]">
-            Drop any public <span className="font-medium text-[#211B14]">@handle</span> for an instant
-            creator valuation and brand rate card. Connect Instagram for verified views and engagement.
+          <p className="mt-4 max-w-md text-[14.5px] leading-[1.6] text-[#666666]">
+            Enter any public <strong className="font-medium text-[#171717]">@handle</strong> for an instant
+            creator valuation and brand rate card, or connect Instagram for exact private insights.
           </p>
 
           {/* Elevated Handle Input */}
-          <form onSubmit={lookup} className="mt-8">
-            <div className="group flex items-center gap-2 rounded-2xl border border-[#211B14]/15 bg-white p-2 pl-4 shadow-[0_10px_30px_-12px_rgba(33,27,20,0.12)] transition-all focus-within:border-[#211B14]/45 focus-within:shadow-[0_14px_36px_-12px_rgba(33,27,20,0.18)]">
-              <span className="text-lg font-medium text-[#9A8B7A]" aria-hidden="true">
+          <form onSubmit={lookup} className="mt-7">
+            <div className="flex items-center gap-2 rounded-[12px] border border-[#dddddd] bg-white p-1.5 pl-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-all focus-within:border-[#111111]">
+              <span className="text-[16px] font-medium text-[#888888]" aria-hidden="true">
                 @
               </span>
               <input
@@ -581,22 +562,21 @@ If it's a fit, reply with the brief and I'll start this week.
                 aria-label="Instagram handle"
                 autoCapitalize="none"
                 autoCorrect="off"
-                className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-[#211B14] placeholder:text-[#A39686] focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-[14px] font-medium text-[#171717] placeholder:text-[#999999] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={!!busy}
-                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#0B0F17] px-5 py-3 text-xs font-semibold tracking-wide text-[#F5F1E8] transition-all hover:bg-[#211B14] disabled:cursor-wait disabled:opacity-60"
+                className="inline-flex h-[38px] shrink-0 items-center gap-2 rounded-[8px] bg-[#111111] px-4 text-[13px] font-medium text-white transition-colors hover:bg-[#2b2b2b] disabled:cursor-wait disabled:opacity-60"
               >
                 {busy === "Analyzing profile…" || busy === "Reading @handle…" ? (
                   <>
-                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#F5F1E8]/30 border-t-[#F5F1E8]" />
+                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
                     Reading
                   </>
                 ) : (
                   <>
-                    Calculate
-                    <span aria-hidden="true">→</span>
+                    Calculate →
                   </>
                 )}
               </button>
@@ -604,10 +584,10 @@ If it's a fit, reply with the brief and I'll start this week.
           </form>
 
           {/* Divider */}
-          <div className="my-5 flex items-center gap-3 text-xs text-[#8E8070]">
-            <span className="h-px flex-1 bg-[#211B14]/10" />
+          <div className="my-4 flex items-center gap-3 text-[12px] text-[#888888]">
+            <span className="h-px flex-1 bg-[#eeeeee]" />
             <span>or connect directly</span>
-            <span className="h-px flex-1 bg-[#211B14]/10" />
+            <span className="h-px flex-1 bg-[#eeeeee]" />
           </div>
 
           {/* Instagram OAuth Button */}
@@ -615,10 +595,10 @@ If it's a fit, reply with the brief and I'll start this week.
             type="button"
             onClick={connect}
             disabled={!!busy}
-            className="flex w-full items-center justify-between rounded-2xl border border-[#211B14]/15 bg-[#FBF7F0] px-4 py-3.5 text-left transition-all hover:border-[#211B14]/35 hover:bg-white disabled:cursor-wait disabled:opacity-60"
+            className="flex w-full items-center justify-between rounded-[12px] border border-[#eeeeee] bg-white px-4 py-3 text-left shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:border-[#cccccc] disabled:cursor-wait disabled:opacity-60"
           >
             <span className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#211B14]/5 text-[#211B14]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[#f4f4f4] text-[#171717]">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
@@ -626,51 +606,40 @@ If it's a fit, reply with the brief and I'll start this week.
                 </svg>
               </span>
               <span>
-                <span className="block text-sm font-semibold text-[#211B14]">
+                <span className="block text-[13.5px] font-medium text-[#171717]">
                   {busy && busy !== "Analyzing profile…" && busy !== "Reading @handle…"
                     ? busy
                     : "Connect Instagram"}
                 </span>
-                <span className="block text-[11px] text-[#7A6C5D]">
-                  Read-only private insights · Never stores password
+                <span className="block text-[11.5px] text-[#888888]">
+                  Read-only insights · Never stores password
                 </span>
               </span>
             </span>
-            <span className="rounded-full bg-[#211B14]/5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#5C5145]">
+            <span className="rounded-full bg-[#17ba85]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#17ba85]">
               {loginConfigured === false ? "Soon" : "Exact"}
             </span>
           </button>
 
-          {/* Notice / Error Banner */}
+          {/* Notice Banner */}
           {notice && (
             <div
               role="status"
-              className={`mt-5 flex items-start gap-3 rounded-2xl border p-4 text-xs leading-relaxed ${
+              className={`mt-4 flex items-start gap-3 rounded-[10px] border p-3.5 text-[12.5px] leading-[18px] ${
                 notice.tone === "success"
-                  ? "border-[#211B14]/15 bg-white text-[#211B14]"
-                  : "border-[#E8A33D]/45 bg-[#FDF7EC] text-[#5C3D12]"
+                  ? "border-[#17ba85]/30 bg-[#17ba85]/5 text-[#171717]"
+                  : "border-[#f45c44]/30 bg-[#f45c44]/5 text-[#b93824]"
               }`}
             >
-              <span className="mt-0.5 shrink-0 text-sm" aria-hidden="true">
+              <span className="mt-0.5 shrink-0 font-semibold" aria-hidden="true">
                 {notice.tone === "success" ? "✓" : "!"}
               </span>
-              <div className="flex-1">
-                <p>{notice.text}</p>
-                {notice.tone === "error" && !card.sample && (
-                  <button
-                    type="button"
-                    onClick={() => selectPreset("fashion")}
-                    className="mt-2 font-semibold text-[#211B14] underline underline-offset-4 hover:opacity-75"
-                  >
-                    View sample benchmark card →
-                  </button>
-                )}
-              </div>
+              <p className="flex-1">{notice.text}</p>
               <button
                 type="button"
                 onClick={() => setNotice(null)}
                 aria-label="Dismiss notice"
-                className="text-[#8E8070] hover:text-[#211B14]"
+                className="text-[#888888] hover:text-[#171717]"
               >
                 ✕
               </button>
@@ -678,8 +647,8 @@ If it's a fit, reply with the brief and I'll start this week.
           )}
 
           {/* Interactive Benchmark Presets */}
-          <div className="mt-8 border-t border-[#211B14]/10 pt-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8A7A63]">
+          <div className="mt-7 border-t border-[#eeeeee] pt-5">
+            <p className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#888888]">
               Explore India Creator Benchmarks
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -690,10 +659,10 @@ If it's a fit, reply with the brief and I'll start this week.
                     key={key}
                     type="button"
                     onClick={() => selectPreset(key)}
-                    className={`rounded-full px-3.5 py-2 text-xs font-medium transition-all ${
+                    className={`rounded-[8px] px-3 py-1.5 text-[12px] font-medium transition-colors ${
                       active
-                        ? "bg-[#211B14] text-[#F3EFE7] shadow-sm"
-                        : "border border-[#211B14]/15 bg-[#FBF7F0] text-[#5C5145] hover:border-[#211B14]/35 hover:text-[#211B14]"
+                        ? "bg-[#111111] text-white"
+                        : "border border-[#eeeeee] bg-white text-[#555555] hover:border-[#cccccc] hover:text-[#171717]"
                     }`}
                   >
                     {SAMPLES[key].label}
@@ -701,62 +670,47 @@ If it's a fit, reply with the brief and I'll start this week.
                 );
               })}
             </div>
-            <p className="mt-3 text-[11px] leading-relaxed text-[#8A7A63]">
+            <p className="mt-3 text-[11.5px] text-[#888888]">
               Public @handle lookups estimate views from follower &amp; post velocity.
               {discoveryConfigured ? " Meta Business Discovery active." : ""}
             </p>
           </div>
         </div>
 
-        {/* Right Column — Obsidian Valuation Pass */}
+        {/* Right Column — Unified Obsidian Valuation Pass (#111111 + #17BA85) */}
         <div ref={cardRef} className="lg:col-span-7" aria-live="polite">
-          <div className="mv-pass relative overflow-hidden rounded-[30px] bg-[#0B0F17] p-6 text-[#F5F1E8] ring-1 ring-white/10 shadow-[0_36px_90px_-20px_rgba(11,15,23,0.48)] sm:p-8">
-            {/* Subtle ambient lighting */}
-            <div
-              className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-25 blur-3xl"
-              style={{ background: "radial-gradient(circle, #E8A33D 0%, transparent 70%)" }}
-              aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full opacity-10 blur-3xl"
-              style={{ background: "radial-gradient(circle, #C8F542 0%, transparent 70%)" }}
-              aria-hidden="true"
-            />
-
-            {/* Card Top Status Strip */}
-            <div className="relative flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-5">
+          <div className="mv-pass relative overflow-hidden rounded-[20px] border border-[#242424] bg-[#111111] p-6 text-white shadow-[0_28px_70px_-20px_rgba(17,17,17,0.45)] sm:p-8">
+            {/* Card Header */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#242424] pb-5">
               <div className="flex items-center gap-3.5">
                 {s.profilePictureUrl ? (
                   <img
                     src={s.profilePictureUrl}
                     alt=""
-                    width={48}
-                    height={48}
-                    className="h-12 w-12 rounded-full object-cover ring-2 ring-[#E8A33D]/50"
+                    width={46}
+                    height={46}
+                    className="h-11 w-11 rounded-full object-cover ring-1 ring-white/20"
                   />
                 ) : (
-                  <span
-                    className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#232C3D] to-[#131926] text-lg font-semibold text-[#E8A33D] ring-1 ring-white/15"
-                    style={{ fontFamily: "var(--font-bodoni), Georgia, serif" }}
-                  >
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1e1e1e] text-[15px] font-semibold text-white ring-1 ring-white/10">
                     {(s.username[0] || "R").toUpperCase()}
                   </span>
                 )}
                 <div>
                   <div className="flex items-center gap-2">
-                    <strong className="text-base font-semibold tracking-tight text-[#FAF6EE] sm:text-lg">
+                    <strong className="text-[16px] font-semibold tracking-[-0.02em] text-white">
                       @{s.username}
                     </strong>
                     {s.source === "instagram_login" && !card.sample && (
                       <span
                         title="Verified via Instagram login"
-                        className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#C8F542] text-[10px] font-bold text-[#0B0F17]"
+                        className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#17ba85] text-[10px] font-bold text-white"
                       >
                         ✓
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-[11px] tracking-wide text-[#9CA3AF]">
+                  <p className="mt-0.5 text-[11.5px] text-[#999999]">
                     {card.sample
                       ? "Interactive sample benchmark"
                       : s.source === "instagram_login"
@@ -769,117 +723,107 @@ If it's a fit, reply with the brief and I'll start this week.
 
               <div className="flex items-center gap-2">
                 {card.sample && (
-                  <span className="rounded-full border border-[#E8A33D]/35 bg-[#E8A33D]/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#E8A33D]">
+                  <span className="rounded-full border border-[#333333] bg-[#1a1a1a] px-2.5 py-1 text-[10.5px] font-medium text-[#aaaaaa]">
                     Sample
                   </span>
                 )}
-                <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C8F542]">
+                <span className="rounded-full bg-[#17ba85]/15 px-3 py-1 text-[11px] font-semibold text-[#17ba85]">
                   {tier.label} · {tier.percentile}
                 </span>
               </div>
             </div>
 
             {/* Hero Valuation Figure */}
-            <div className="relative pt-7">
+            <div className="pt-6">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#E8A33D]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#17ba85]">
                     Estimated Account Worth
                   </p>
                   <p
                     key={s.username}
-                    className="mv-number mt-2 text-[3.4rem] font-medium leading-[0.94] tracking-[-0.02em] text-[#FAF6EE] tabular-nums sm:text-[4.5rem]"
-                    style={{ fontFamily: "var(--font-bodoni), Georgia, serif" }}
+                    className="mv-number mt-2 text-[48px] font-semibold leading-none tracking-[-0.04em] text-white tabular-nums sm:text-[60px]"
                   >
                     {compactInr(v.accountWorth)}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-right">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9CA3AF]">
+                <div className="rounded-[12px] border border-[#242424] bg-[#181818] px-4 py-3 text-right">
+                  <p className="text-[10.5px] font-medium uppercase tracking-[0.12em] text-[#888888]">
                     Monthly Potential
                   </p>
-                  <p className="mt-0.5 text-xl font-semibold text-[#FAF6EE] tabular-nums">
+                  <p className="mt-0.5 text-[18px] font-semibold text-white tabular-nums">
                     {inr(v.monthlyPotential)}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[#9CA3AF]">
+                  <p className="mt-0.5 text-[11px] text-[#888888]">
                     {v.saleMultiplier}× annual asset multiple
                   </p>
                 </div>
               </div>
 
-              <p className="mt-3 text-xs text-[#9CA3AF]">
+              <p className="mt-3 text-[12px] text-[#999999]">
                 Based on {v.monthlyAssumption} · Annualized {compactInr(v.annualPotential)}
               </p>
             </div>
 
-            {/* Recommended Brand Rates — 3 Bento Tiles */}
-            <div className="relative mt-7">
-              <div className="flex items-center justify-between">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9CA3AF]">
+            {/* Recommended Brand Rates — 3 Tiles */}
+            <div className="mt-6">
+              <div className="flex items-center justify-between text-[11.5px]">
+                <span className="font-semibold uppercase tracking-[0.14em] text-[#888888]">
                   Recommended Brand Rates
-                </p>
-                <span className="text-xs text-[#9CA3AF]">
+                </span>
+                <span className="text-[#999999]">
                   Full drop bundle:{" "}
-                  <strong className="font-semibold text-[#FAF6EE] tabular-nums">
+                  <strong className="font-semibold text-white tabular-nums">
                     {inr(v.packageTotal)}
                   </strong>
                 </span>
               </div>
 
               <div className="mt-3 grid grid-cols-3 gap-3">
-                <div className="rounded-2xl border border-[#C8F542]/25 bg-white/[0.04] p-4 transition-colors hover:bg-white/[0.07]">
+                <div className="rounded-[12px] border border-[#17ba85]/35 bg-[#181818] p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9CA3AF]">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#999999]">
                       1 Reel
                     </span>
-                    <span className="h-2 w-2 rounded-full bg-[#C8F542]" />
+                    <span className="h-2 w-2 rounded-full bg-[#17ba85]" />
                   </div>
-                  <p
-                    className="mt-3 text-xl font-medium text-[#FAF6EE] tabular-nums sm:text-2xl"
-                    style={{ fontFamily: "var(--font-bodoni), Georgia, serif" }}
-                  >
+                  <p className="mt-2.5 text-[20px] font-semibold text-white tabular-nums sm:text-[22px]">
                     {inr(v.perReel)}
                   </p>
-                  <p className="mt-1 text-[10px] text-[#C8F542]/90">Highest ROI</p>
+                  <p className="mt-1 text-[10.5px] text-[#17ba85]">Highest ROI</p>
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:bg-white/[0.06]">
+                <div className="rounded-[12px] border border-[#242424] bg-[#181818] p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9CA3AF]">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#999999]">
                       1 Post
                     </span>
-                    <span className="h-2 w-2 rounded-full bg-[#E8A33D]" />
+                    <span className="h-2 w-2 rounded-full bg-white/50" />
                   </div>
-                  <p
-                    className="mt-3 text-xl font-medium text-[#FAF6EE] tabular-nums sm:text-2xl"
-                    style={{ fontFamily: "var(--font-bodoni), Georgia, serif" }}
-                  >
+                  <p className="mt-2.5 text-[20px] font-semibold text-white tabular-nums sm:text-[22px]">
                     {inr(v.perPost)}
                   </p>
-                  <p className="mt-1 text-[10px] text-[#9CA3AF]">Carousel / Static</p>
+                  <p className="mt-1 text-[10.5px] text-[#888888]">Carousel / Static</p>
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:bg-white/[0.06]">
+                <div className="rounded-[12px] border border-[#242424] bg-[#181818] p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9CA3AF]">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#999999]">
                       1 Story
                     </span>
-                    <span className="h-2 w-2 rounded-full bg-white/40" />
+                    <span className="h-2 w-2 rounded-full bg-white/25" />
                   </div>
-                  <p
-                    className="mt-3 text-xl font-medium text-[#FAF6EE] tabular-nums sm:text-2xl"
-                    style={{ fontFamily: "var(--font-bodoni), Georgia, serif" }}
-                  >
+                  <p className="mt-2.5 text-[20px] font-semibold text-white tabular-nums sm:text-[22px]">
                     {inr(v.perStory)}
                   </p>
-                  <p className="mt-1 text-[10px] text-[#9CA3AF]">With link sticker</p>
+                  <p className="mt-1 text-[10.5px] text-[#888888]">With link sticker</p>
                 </div>
               </div>
             </div>
 
-            {/* Audience Metrics Grid + Engagement Health Meter */}
-            <div className="relative mt-6 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5">
+            {/* Audience Metrics + Engagement Meter */}
+            <div className="mt-5 rounded-[12px] border border-[#242424] bg-[#161616] p-4 sm:p-5">
               <div className="grid grid-cols-3 gap-x-4 gap-y-4 sm:grid-cols-6">
                 {[
                   ["Followers", compact(s.followers)],
@@ -890,27 +834,26 @@ If it's a fit, reply with the brief and I'll start this week.
                   ["Posts", s.mediaCount ? compact(s.mediaCount) : "—"],
                 ].map(([label, val]) => (
                   <div key={label}>
-                    <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A94A6]">
+                    <span className="block text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#888888]">
                       {label}
                     </span>
-                    <strong className="mt-1 block text-base font-semibold text-[#FAF6EE] tabular-nums">
+                    <strong className="mt-1 block text-[15px] font-semibold text-white tabular-nums">
                       {val}
                     </strong>
                   </div>
                 ))}
               </div>
 
-              {/* Engagement Benchmark Bar */}
-              <div className="mt-4 border-t border-white/10 pt-3.5">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-[#9CA3AF]">Engagement benchmark</span>
+              <div className="mt-4 border-t border-[#242424] pt-3.5">
+                <div className="flex items-center justify-between text-[11.5px]">
+                  <span className="text-[#999999]">Engagement benchmark</span>
                   <span className="font-semibold" style={{ color: health.accent }}>
                     {pct(s.engagementRate)} · {health.label}
                   </span>
                 </div>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#242424]">
                   <div
-                    className="h-full rounded-full transition-all duration-700"
+                    className="h-full rounded-full transition-all duration-500"
                     style={{ width: `${health.fillPct}%`, backgroundColor: health.accent }}
                   />
                 </div>
@@ -918,16 +861,16 @@ If it's a fit, reply with the brief and I'll start this week.
             </div>
 
             {/* Action Dock */}
-            <div className="relative mt-6 flex flex-wrap items-center gap-2.5">
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => {
                   track("download");
                   downloadPng(card);
                 }}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#C8F542] px-5 py-3 text-xs font-semibold tracking-wide text-[#0B0F17] transition-transform hover:-translate-y-0.5 sm:flex-none"
+                className="inline-flex h-[38px] flex-1 items-center justify-center gap-2 rounded-[8px] bg-[#17ba85] px-4 text-[13px] font-medium text-white transition-colors hover:bg-[#14a374] sm:flex-none"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                   <polyline points="7 10 12 15 17 10" />
                   <line x1="12" y1="15" x2="12" y2="3" />
@@ -938,22 +881,15 @@ If it's a fit, reply with the brief and I'll start this week.
               <button
                 type="button"
                 onClick={share}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-3 text-xs font-semibold text-[#FAF6EE] transition-colors hover:bg-white/10"
+                className="inline-flex h-[38px] items-center justify-center gap-2 rounded-[8px] border border-[#2a2a2a] bg-[#1a1a1a] px-4 text-[13px] font-medium text-white transition-colors hover:bg-[#242424]"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="18" cy="5" r="3" />
-                  <circle cx="6" cy="12" r="3" />
-                  <circle cx="18" cy="19" r="3" />
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-                </svg>
                 Share
               </button>
 
               <button
                 type="button"
                 onClick={copyPitch}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-3 text-xs font-semibold text-[#FAF6EE] transition-colors hover:bg-white/10"
+                className="inline-flex h-[38px] items-center justify-center gap-2 rounded-[8px] border border-[#2a2a2a] bg-[#1a1a1a] px-4 text-[13px] font-medium text-white transition-colors hover:bg-[#242424]"
               >
                 {copiedPitch ? "✓ Pitch copied" : "Copy brand pitch"}
               </button>
@@ -962,7 +898,7 @@ If it's a fit, reply with the brief and I'll start this week.
                 <button
                   type="button"
                   onClick={connect}
-                  className="inline-flex items-center justify-center rounded-full border border-[#E8A33D]/40 bg-[#E8A33D]/10 px-4 py-3 text-xs font-semibold text-[#E8A33D] transition-colors hover:bg-[#E8A33D]/20"
+                  className="inline-flex h-[38px] items-center justify-center rounded-[8px] border border-[#17ba85]/40 bg-[#17ba85]/10 px-4 text-[13px] font-medium text-[#17ba85] transition-colors hover:bg-[#17ba85]/20"
                 >
                   Verify exact insights
                 </button>
@@ -972,85 +908,71 @@ If it's a fit, reply with the brief and I'll start this week.
         </div>
       </section>
 
-      {/* Conversion Banner — Turn Rate Card into Paid Deals */}
+      {/* Conversion Banner */}
       <section className="mx-auto max-w-6xl px-6 pb-16">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-[28px] border border-[#E3D7C3] bg-[#FBF7F0] p-7 sm:p-9 md:flex-row md:items-center">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-[16px] border border-[#eeeeee] bg-white p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-8 md:flex-row md:items-center">
           <div className="max-w-xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8A7A63]">
+            <span className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#17ba85]">
               Turn your card into revenue
-            </p>
-            <h2
-              className="mt-2 text-2xl font-medium text-[#1A1510] sm:text-3xl"
-              style={{ fontFamily: "var(--font-bodoni), Georgia, serif" }}
-            >
+            </span>
+            <h2 className="mt-1.5 text-[24px] font-semibold tracking-[-0.025em] text-[#171717]">
               Get matched with brands that pay your actual rate.
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#5C5145]">
-              Free for creators. Brands discover you by niche &amp; engagement, briefs arrive in one
-              place, and every payout is escrowed before you shoot.
+            <p className="mt-1.5 text-[13.5px] leading-[1.6] text-[#666666]">
+              Free for creators. Manage deals, deliverables, compliance, and escrowed RazorpayX payouts inside Rava.
             </p>
           </div>
           <a
             href={`${APP_URL}/?utm_source=myvalue&utm_medium=cta&ref=${encodeURIComponent(s.username)}&intent=creator`}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#211B14] px-7 py-3.5 text-sm font-semibold text-[#F3EFE7] transition-transform hover:-translate-y-0.5 hover:bg-[#0B0F17]"
+            className="inline-flex h-[42px] shrink-0 items-center gap-2 rounded-[8px] bg-[#111111] px-5 text-[13.5px] font-medium text-white transition-colors hover:bg-[#2b2b2b]"
           >
-            Get brand matches
-            <span aria-hidden="true">→</span>
+            Get brand matches →
           </a>
         </div>
       </section>
 
-      {/* Transparent Methodology Strip */}
-      <section className="mx-auto max-w-6xl px-6 pb-20">
-        <div className="border-t border-[#211B14]/10 pt-10">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8A7A63]">
+      {/* Methodology */}
+      <section className="mx-auto max-w-6xl px-6 pb-16">
+        <div className="border-t border-[#eeeeee] pt-10">
+          <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#888888]">
             How Rava calculates your worth
           </p>
-          <div className="mt-6 grid gap-6 md:grid-cols-3">
-            <div>
-              <p className="text-xs font-semibold text-[#B97A1B]">01 · View-Weighted Slabs</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#5C5145]">
-                Reel pricing is anchored to median per-view campaign rates across Indian fashion,
-                beauty, and lifestyle brands—not vanity follower counts alone.
+          <div className="mt-5 grid gap-5 md:grid-cols-3">
+            <div className="rounded-[12px] border border-[#eeeeee] bg-white p-5">
+              <p className="text-[12px] font-semibold text-[#17ba85]">01 · View-Weighted Slabs</p>
+              <p className="mt-1.5 text-[13px] leading-[1.6] text-[#666666]">
+                Reel pricing is anchored to median per-view campaign rates across Indian fashion, beauty, and lifestyle brands.
               </p>
             </div>
-            <div>
-              <p className="text-xs font-semibold text-[#B97A1B]">02 · Engagement Multiplier</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#5C5145]">
-                Creators whose likes, comments, and save velocity outperform peers in their follower
-                tier earn an upward rate modifier automatically.
+            <div className="rounded-[12px] border border-[#eeeeee] bg-white p-5">
+              <p className="text-[12px] font-semibold text-[#17ba85]">02 · Engagement Multiplier</p>
+              <p className="mt-1.5 text-[13px] leading-[1.6] text-[#666666]">
+                Creators whose likes, comments, and save velocity outperform peers in their tier earn an upward rate modifier.
               </p>
             </div>
-            <div>
-              <p className="text-xs font-semibold text-[#B97A1B]">03 · Creator Asset Valuation</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#5C5145]">
-                Estimated account worth reflects 12 months of sustainable brand-deal capacity (4
-                reels, 4 posts, 8 stories/mo) valued at a 1.5× media multiple.
+            <div className="rounded-[12px] border border-[#eeeeee] bg-white p-5">
+              <p className="text-[12px] font-semibold text-[#17ba85]">03 · Creator Asset Valuation</p>
+              <p className="mt-1.5 text-[13px] leading-[1.6] text-[#666666]">
+                Account worth reflects 12 months of sustainable brand-deal capacity valued at a 1.5× media multiple.
               </p>
             </div>
           </div>
-          <p className="mt-8 text-xs leading-relaxed text-[#8A7A63]">
-            Estimate only, based on India creator-rate benchmarks. Actual brand deal pricing varies by
-            category exclusivity, usage rights, and seasonal demand.
+          <p className="mt-6 text-[12px] text-[#888888]">
+            Estimate only, based on India creator-rate benchmarks. Actual brand deal pricing varies by exclusivity and usage rights.
           </p>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-[#211B14]/10 bg-[#EDE7DC]/50">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-7 text-xs text-[#7A6C5D]">
+      {/* Unified Footer */}
+      <footer className="border-t border-[#eeeeee] bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-7 text-[12px] text-[#888888]">
+          <RavaLogo size="sm" />
           <div className="flex items-center gap-5">
-            <a href="/privacy" className="font-medium text-[#211B14] hover:underline">
-              Privacy
-            </a>
-            <a href="/terms" className="font-medium text-[#211B14] hover:underline">
-              Terms
-            </a>
-            <a href="/forbrands" className="font-medium text-[#211B14] hover:underline">
-              For brands
-            </a>
+            <a href="/privacy" className="hover:text-[#171717]">Privacy</a>
+            <a href="/terms" className="hover:text-[#171717]">Terms</a>
+            <a href="/forbrands" className="hover:text-[#171717]">For Brands</a>
+            <span className="text-[#aaaaaa]">rava.one/myvalue</span>
           </div>
-          <span>Estimates by Rava · rava.one/myvalue</span>
         </div>
       </footer>
     </main>
