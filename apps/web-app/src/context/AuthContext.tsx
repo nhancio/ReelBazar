@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { getRedirectResult, onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
+import { getRedirectResult, onAuthStateChanged, onIdTokenChanged, User as FirebaseUser } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, authPersistenceReady, db } from '../firebase';
 import { setAuthToken, streaksApi } from '@reelbazaar/api';
@@ -243,6 +243,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     let cancelled = false;
     let unsubscribe: (() => void) | undefined;
+    let unsubscribeToken: (() => void) | undefined;
 
     const initAuth = async () => {
       setLoading(true);
@@ -264,6 +265,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
 
         if (cancelled) return;
+
+        // Keep API Bearer token continuously refreshed across long web portal sessions (every ~55m)
+        unsubscribeToken = onIdTokenChanged(auth, async (fbUser) => {
+          if (fbUser) {
+            try {
+              const freshToken = await fbUser.getIdToken();
+              setAuthToken(freshToken);
+            } catch {
+              // Handled on next auth check
+            }
+          } else {
+            setAuthToken(null);
+          }
+        });
 
         unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
           try {
@@ -310,6 +325,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
       unsubscribe?.();
+      unsubscribeToken?.();
     };
   }, [guestMode, refreshUser]);
 

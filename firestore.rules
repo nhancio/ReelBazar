@@ -265,6 +265,15 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Brand MCP API keys (hashed) and MCP audit logs — strictly backend Admin SDK only.
+    match /brandApiKeys/{keyId} {
+      allow read, write: if false;
+    }
+
+    match /mcpAuditLogs/{logId} {
+      allow read, write: if false;
+    }
+
     // Deny everything not matched above.
     match /{document=**} {
       allow read, write: if false;

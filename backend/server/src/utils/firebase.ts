@@ -53,7 +53,7 @@ export function initFirebaseAdmin() {
 
 export async function verifyFirebaseToken(idToken: string): Promise<admin.auth.DecodedIdToken | null> {
   try {
-    return await admin.auth().verifyIdToken(idToken);
+    return await admin.auth().verifyIdToken(idToken, true);
   } catch {
     return null;
   }

@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { Router, Request, Response } from 'express';
 import { db } from '../utils/firebase';
 import { authMiddleware, normalizeRole, requireRegistered } from '../middleware/auth';
+import { createRateLimit } from '../middleware/rateLimit';
 import { isCreatorEligibleForCampaign, validateCampaignInput } from '../services/campaigns';
 import { computeCommissionSplit, syncLedgerForDealStage } from '../services/deals';
 import { decryptSecret } from '../utils/secrets';
@@ -10,6 +11,36 @@ import type { DealStage } from '@reelbazaar/config';
 export const mcpRouter = Router();
 
 const FB_GRAPH = 'https://graph.facebook.com/v21.0';
+const MAX_KEYS_PER_BRAND = 10;
+const MAX_TARGET_CREATORS = 5000;
+
+const mcpRateLimit = createRateLimit({
+  keyPrefix: 'mcp-rpc',
+  windowMs: 60 * 1000,
+  max: 60,
+  message: 'MCP rate limit exceeded (60 requests/min). Retry shortly.',
+});
+
+const keyGenRateLimit = createRateLimit({
+  keyPrefix: 'mcp-keygen',
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  message: 'Too many API keys generated. Try again later.',
+});
+
+async function writeMcpAudit(entry: {
+  brandId: string;
+  keyDocId: string;
+  toolName: string;
+  outcome: 'ok' | 'error';
+  summary?: string;
+}) {
+  await db()
+    .collection('mcpAuditLogs')
+    .doc(crypto.randomUUID())
+    .set({ ...entry, createdAt: new Date().toISOString() })
+    .catch(() => {});
+}
 
 function hashApiKey(raw: string): string {
   return crypto.createHash('sha256').update(raw).digest('hex');
@@ -205,12 +236,17 @@ mcpRouter.get('/keys', authMiddleware, requireRegistered, async (req: Request, r
   }
 });
 
-mcpRouter.post('/keys', authMiddleware, requireRegistered, async (req: Request, res: Response) => {
+mcpRouter.post('/keys', keyGenRateLimit, authMiddleware, requireRegistered, async (req: Request, res: Response) => {
   try {
     const uid = req.user!.id;
     if ((await callerRole(uid)) !== 'brand') return res.status(403).json({ message: 'Brand accounts only' });
     const brandId = await myBrandId(uid);
     if (!brandId) return res.status(400).json({ message: 'Create your brand profile first' });
+
+    const existingSnap = await db().collection('brandApiKeys').where('brandId', '==', brandId).get();
+    if (existingSnap.size >= MAX_KEYS_PER_BRAND) {
+      return res.status(400).json({ message: `Maximum of ${MAX_KEYS_PER_BRAND} active API keys allowed per brand. Revoke an unused key first.` });
+    }
 
     const label = String(req.body?.label || 'Default Agent Key').trim().slice(0, 60);
     const rawKey = `rava_sk_${crypto.randomBytes(24).toString('hex')}`;
@@ -343,7 +379,7 @@ async function resolveBrandFromBearer(req: Request): Promise<{ brandId: string; 
   return { brandId: String(doc.data().brandId), keyDocId: doc.id };
 }
 
-mcpRouter.post('/', async (req: Request, res: Response) => {
+mcpRouter.post('/', mcpRateLimit, async (req: Request, res: Response) => {
   const { jsonrpc = '2.0', id = null, method, params } = (req.body ?? {}) as {
     jsonrpc?: string;
     id?: string | number | null;
@@ -387,6 +423,9 @@ mcpRouter.post('/', async (req: Request, res: Response) => {
     let payload: unknown;
 
     if (toolName === 'rava_create_campaign') {
+      if (args.targetCreators !== undefined && Number(args.targetCreators) > MAX_TARGET_CREATORS) {
+        throw new Error(`targetCreators cannot exceed ${MAX_TARGET_CREATORS}`);
+      }
       const parsed = validateCampaignInput({
         ...args,
         type: args.type || 'activation',
@@ -420,6 +459,13 @@ mcpRouter.post('/', async (req: Request, res: Response) => {
         ? await autoMatchCampaignCreators(campaignId, auth.brandId, parsed.value)
         : { autoMatchedCount: 0, openSlots: parsed.value.targetCreators ?? 0, isPublic: true };
 
+      await writeMcpAudit({
+        brandId: auth.brandId,
+        keyDocId: auth.keyDocId,
+        toolName,
+        outcome: 'ok',
+        summary: `campaign=${campaignId} budget=${parsed.value.budgetInr} matched=${matchResult.autoMatchedCount}`,
+      });
       payload = {
         campaignId,
         title: parsed.value.title,
@@ -490,6 +536,13 @@ mcpRouter.post('/', async (req: Request, res: Response) => {
       if (!dDoc.exists || dDoc.data()?.brandId !== auth.brandId) {
         throw new Error('Deal not found');
       }
+      const currentStage = String(dDoc.data()!.stage || '');
+      if (currentStage === 'paid') {
+        throw new Error('Payout already released for this deal (idempotency guard)');
+      }
+      if (currentStage !== 'approved' && currentStage !== 'submitted') {
+        throw new Error(`Cannot release payout while deal is in stage '${currentStage}'`);
+      }
       const gross = Number(dDoc.data()!.amountInr || 0);
       const split = computeCommissionSplit(gross);
       await dDoc.ref.update({
@@ -500,6 +553,13 @@ mcpRouter.post('/', async (req: Request, res: Response) => {
         updatedAt: new Date().toISOString(),
       });
       await syncLedgerForDealStage(dealId, String(dDoc.data()!.influencerUid), 'paid', gross);
+      await writeMcpAudit({
+        brandId: auth.brandId,
+        keyDocId: auth.keyDocId,
+        toolName,
+        outcome: 'ok',
+        summary: `deal=${dealId} gross=${split.grossAmountInr} fee=${split.platformFeeInr}`,
+      });
       payload = { ok: true, dealId, stage: 'paid', ...split };
     } else {
       throw new Error(`Unknown tool: ${toolName}`);
