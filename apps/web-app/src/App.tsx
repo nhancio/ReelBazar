@@ -6,14 +6,10 @@ import { LoadingSpinner } from '@reelbazaar/ui';
 import ErrorBoundary from './components/ErrorBoundary';
 import Layout from './components/Layout';
 import AuthPage from './pages/AuthPage';
-import HomePage from './pages/HomePage';
-import CreateReelPage from './pages/CreateReelPage';
 import ProfilePage from './pages/ProfilePage';
 import CollaborationsPage from './pages/CollaborationsPage';
-import SingleReelPage from './pages/SingleReelPage';
 import OnboardingPage from './pages/OnboardingPage';
 import OnboardingRolePage from './pages/OnboardingRolePage';
-import DiscoverPage from './pages/DiscoverPage';
 import BrandMatchesPage from './pages/BrandMatchesPage';
 import InfluencerSearchPage from './pages/InfluencerSearchPage';
 import BrandPerformancePage from './pages/BrandPerformancePage';
@@ -76,12 +72,8 @@ export default function App() {
           />
           <Route element={<Layout />}>
             <Route path="/" element={<Navigate to={home} replace />} />
-            <Route path="/reels" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <HomePage />} />
-            <Route path="/reel/:reelId" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <SingleReelPage />} />
-            <Route path="/create" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <CreateReelPage />} />
             <Route path="/profile" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <ProfilePage />} />
             <Route path="/profile/:userId" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <ProfilePage />} />
-            <Route path="/discover" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <DiscoverPage />} />
             <Route path="/collaborations" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <CollaborationsPage />} />
             <Route path="/matches/brands" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <BrandMatchesPage />} />
             <Route path="/matches/influencers" element={needsOnboarding ? <Navigate to="/onboarding" replace /> : <InfluencerSearchPage />} />

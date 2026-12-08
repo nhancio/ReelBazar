@@ -223,9 +223,13 @@ export default function InfluencerHome() {
             <button type="button" onClick={() => void load()} className="rava-btn-light !h-[36px] !px-3.5">
               {loading ? 'Syncing…' : 'Refresh'}
             </button>
-            <Link to="/create" className="rava-btn-dark !h-[36px] !px-4">
-              + Upload Reel
-            </Link>
+            <button
+              type="button"
+              onClick={() => setSection('campaigns')}
+              className="rava-btn-dark !h-[36px] !px-4"
+            >
+              Browse Campaigns
+            </button>
           </div>
         </section>
 

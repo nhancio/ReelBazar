@@ -47,14 +47,7 @@ const Icons = {
       <path d="M18 6a8 8 0 0 1 0 12" />
     </svg>
   ),
-  reels: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0">
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <line x1="3" y1="10" x2="21" y2="10" />
-      <line x1="8" y1="5" x2="10" y2="10" />
-      <line x1="14" y1="5" x2="16" y2="10" />
-    </svg>
-  ),
+
   payouts: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0">
       <rect x="3" y="6" width="18" height="13" rx="2" />
@@ -122,7 +115,6 @@ export default function PortalShell({
     { id: 'overview', label: 'Overview', to: '/influencer', icon: Icons.overview },
     { id: 'deals', label: 'Deals & Pipeline', to: '/influencer', icon: Icons.deals },
     { id: 'campaigns', label: 'Campaigns', to: '/influencer', icon: Icons.campaigns },
-    { id: 'reels', label: 'Media Kit & Reels', to: '/reels', icon: Icons.reels },
     { id: 'payouts', label: 'Earnings & Payouts', to: '/payouts', icon: Icons.payouts },
     { id: 'compliance', label: 'Compliance Vault', to: '/influencer', icon: Icons.compliance },
   ];
@@ -133,7 +125,6 @@ export default function PortalShell({
     { id: 'creators', label: 'Creator Discovery', to: '/matches/influencers', icon: Icons.creators },
     { id: 'deals', label: 'Deals & Approvals', to: '/brand', icon: Icons.deals },
     { id: 'performance', label: 'Analytics & ROI', to: '/brand/performance', icon: Icons.analytics },
-    { id: 'reels', label: 'Reels Feed', to: '/reels', icon: Icons.reels },
   ];
 
   const workspaceNav = role === 'brand' ? brandWorkspaceNav : creatorWorkspaceNav;
@@ -327,23 +318,7 @@ export default function PortalShell({
                   </button>
                 </li>
               )}
-              <li>
-                <Link
-                  to="/discover"
-                  onClick={() => setMobileNavOpen(false)}
-                  className={`relative flex h-8 w-full items-center gap-2 rounded-[6px] px-2 text-[13px] transition-colors ${
-                    location.pathname === '/discover'
-                      ? 'bg-[#333333] font-medium text-white'
-                      : 'text-[#e5e5e5] hover:bg-[#242424] hover:text-white'
-                  }`}
-                >
-                  {location.pathname === '/discover' && (
-                    <span className="absolute bottom-1.5 left-0 top-1.5 w-[2px] rounded bg-[#17ba85]" />
-                  )}
-                  <span className="text-[#aaaaaa]">{Icons.creators}</span>
-                  <span>Explore Network</span>
-                </Link>
-              </li>
+
             </ul>
 
             <div className="my-2 h-px bg-[#242424]" />
