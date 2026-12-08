@@ -1,23 +1,40 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { brandsApi, campaignsApi, creatorsApi, dealsApi } from '@reelbazaar/api';
-import { Metric, StatusPill } from '@reelbazaar/ui';
-import { useRole } from '../../context/RoleContext';
-import ConductorPanel from '../../components/ConductorPanel';
+import PortalShell from '../../components/PortalShell';
 import ApprovalInbox from '../../components/ApprovalInbox';
 import type { Brand, Campaign, Deal, SocialPlatform } from '@reelbazaar/config';
 import type { CreatorMatch } from '@reelbazaar/api';
 
 const PLATFORMS: SocialPlatform[] = ['instagram', 'x', 'linkedin'];
 
+const compactInr = (v: number) =>
+  v >= 1e7
+    ? `₹${(v / 1e7).toFixed(2).replace(/\.?0+$/, '')} Cr`
+    : v >= 1e5
+      ? `₹${(v / 1e5).toFixed(2).replace(/\.?0+$/, '')}L`
+      : `₹${Number(v || 0).toLocaleString('en-IN')}`;
+
+function statusChipClass(status: string) {
+  if (status === 'live' || status === 'paid' || status === 'approved') return 'rava-status-chip is-emerald';
+  if (status === 'declined' || status === 'paused') return 'rava-status-chip is-coral';
+  return 'rava-status-chip';
+}
+
 export default function BrandHome() {
-  const { theme } = useRole();
+  const location = useLocation();
+  const initialSection = (location.state as { section?: string } | null)?.section || 'overview';
+  const [section, setSection] = useState<string>(initialSection);
+  const [search, setSearch] = useState('');
+  const [pendingApprovals, setPendingApprovals] = useState(0);
+
   const [brand, setBrand] = useState<Brand | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [brandForm, setBrandForm] = useState({ name: '', industry: '' });
   const [savingBrand, setSavingBrand] = useState(false);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [deals, setDeals] = useState<Deal[]>([]);
+  const [showNewCampaign, setShowNewCampaign] = useState(false);
   const [form, setForm] = useState<{
     title: string;
     brief: string;
@@ -40,6 +57,11 @@ export default function BrandHome() {
   const [matchBusy, setMatchBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    const nextSec = (location.state as { section?: string } | null)?.section;
+    if (nextSec) setSection(nextSec);
+  }, [location.state]);
+
   const load = useCallback(async () => {
     try {
       const [b, c, d] = await Promise.all([brandsApi.me(), campaignsApi.list(), dealsApi.list()]);
@@ -48,7 +70,7 @@ export default function BrandHome() {
       setDeals(d.deals);
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to load your workspace');
+      setError(e instanceof Error ? e.message : 'Failed to load your brand workspace');
     } finally {
       setLoaded(true);
     }
@@ -103,7 +125,16 @@ export default function BrandHome() {
         niches,
         ...(form.endDate ? { endDate: new Date(form.endDate).toISOString() } : {}),
       });
-      setForm({ title: '', brief: '', budgetInr: 25000, type: 'activation', niches: '', platforms: ['instagram'], endDate: '' });
+      setForm({
+        title: '',
+        brief: '',
+        budgetInr: 25000,
+        type: 'activation',
+        niches: '',
+        platforms: ['instagram'],
+        endDate: '',
+      });
+      setShowNewCampaign(false);
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not create campaign');
@@ -128,7 +159,7 @@ export default function BrandHome() {
       const res = await creatorsApi.discover({ campaignId });
       setMatches((m) => ({ ...m, [campaignId]: res.creators }));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load creators');
+      setError(e instanceof Error ? e.message : 'Could not load creator matches');
     } finally {
       setMatchBusy(null);
     }
@@ -145,133 +176,206 @@ export default function BrandHome() {
 
   const live = campaigns.filter((c) => c.status === 'live');
   const totalBudget = campaigns.reduce((sum, c) => sum + (c.budgetInr || 0), 0);
-  const pendingApproval = deals.filter((d) => d.stage === 'submitted');
+  const pendingReview = deals.filter((d) => d.stage === 'submitted');
+  const query = search.trim().toLowerCase();
+
+  const filteredCampaigns = campaigns.filter((c) => {
+    if (!query) return true;
+    return c.title.toLowerCase().includes(query) || c.brief.toLowerCase().includes(query);
+  });
+
+  const filteredDeals = deals.filter((d) => {
+    if (!query) return true;
+    return d.id.toLowerCase().includes(query) || d.stage.toLowerCase().includes(query);
+  });
 
   return (
-    <div className="min-h-[var(--app-h,100vh)] pb-28" style={{ backgroundColor: theme.bg, color: theme.ink }}>
-      <div className="mx-auto max-w-5xl px-5 py-10">
-        <header className="flex flex-wrap items-end justify-between gap-4">
+    <PortalShell
+      activeSection={section}
+      onSelectSection={setSection}
+      searchValue={search}
+      onSearchChange={setSearch}
+      searchPlaceholder="Search campaigns, creator deals…"
+      pendingCount={pendingApprovals + pendingReview.length}
+    >
+      <div className="flex flex-col gap-7">
+        {/* Page Header */}
+        <section className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em]" style={{ color: theme.muted }}>
-              Brand launch room
-            </p>
-            <h1 className="mt-1 text-3xl leading-tight" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
-              {brand?.name || 'Your brand'}
+            <h1 className="rava-reveal text-[28px] font-medium leading-[34px] tracking-[-0.7px] text-[#171717]">
+              {section === 'overview' && (brand?.name || 'Brand Workspace')}
+              {section === 'campaigns' && 'Campaigns'}
+              {section === 'deals' && 'Creator Deals & Approvals'}
             </h1>
-            <p className="mt-1 text-sm" style={{ color: theme.muted }}>
-              Launch activations, brief creators, approve work and pay, all in one place.
+            <p className="mt-1.5 text-[13.5px] text-[#666666]">
+              {live.length} live {live.length === 1 ? 'campaign' : 'campaigns'} · {pendingReview.length} deliverables awaiting review · {deals.length} total creator deals
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link to="/reels" className="rounded-full border px-3.5 py-2 text-xs font-semibold" style={{ borderColor: theme.border }}>
-              Reels
-            </Link>
-            <Link to="/discover" className="rounded-full border px-3.5 py-2 text-xs font-semibold" style={{ borderColor: theme.border }}>
-              Discover
-            </Link>
-            <Link to="/brand/performance" className="rounded-full border px-3.5 py-2 text-xs font-semibold" style={{ borderColor: theme.border }}>
-              Performance
-            </Link>
-            <Link to="/profile" className="rounded-full border px-3.5 py-2 text-xs font-semibold" style={{ borderColor: theme.border }}>
-              Profile
-            </Link>
-            <button
-              onClick={() => void load()}
-              className="rounded-full border px-3.5 py-2 text-xs font-semibold"
-              style={{ borderColor: theme.border }}
-            >
+
+          <div className="flex items-center gap-2.5">
+            <button type="button" onClick={() => void load()} className="rava-btn-light !h-[36px] !px-3.5">
               Refresh
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSection('campaigns');
+                setShowNewCampaign(true);
+              }}
+              className="rava-btn-dark !h-[36px] !px-4"
+            >
+              + Launch Campaign
+            </button>
           </div>
-        </header>
+        </section>
 
-        {error ? (
-          <p className="mt-4 rounded-2xl border border-[#C6524A]/40 bg-[#C6524A]/10 px-4 py-3 text-sm text-[#C6524A]">{error}</p>
-        ) : null}
+        {error && (
+          <div className="rounded-[10px] border border-[#f45c44]/30 bg-[#f45c44]/10 px-4 py-3 text-[13px] text-[#f45c44]">
+            {error}
+          </div>
+        )}
 
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Metric label="Live campaigns" value={live.length} accent={theme.accent} />
-          <Metric label="Total budget" value={`₹${totalBudget.toLocaleString('en-IN')}`} />
-          <Metric label="Deals" value={deals.length} />
-          <Metric label="Awaiting review" value={pendingApproval.length} />
-        </div>
+        {/* Brand Profile Setup (if not created yet) */}
+        {loaded && !brand && (
+          <section className="rava-card p-5">
+            <h2 className="text-[14px] font-medium text-[#171717]">Complete your Brand Profile</h2>
+            <p className="mt-1 text-[12.5px] text-[#666666]">
+              Set your brand name once to launch campaigns and invite creators across India.
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+              <input
+                value={brandForm.name}
+                onChange={(e) => setBrandForm((f) => ({ ...f, name: e.target.value }))}
+                placeholder="Brand name (e.g. House of Masaba)"
+                className="rava-input !bg-white"
+              />
+              <input
+                value={brandForm.industry}
+                onChange={(e) => setBrandForm((f) => ({ ...f, industry: e.target.value }))}
+                placeholder="Category (e.g. Fashion, Beauty, D2C)"
+                className="rava-input !bg-white"
+              />
+              <button
+                type="button"
+                onClick={() => void createBrand()}
+                disabled={savingBrand || !brandForm.name.trim()}
+                className="rava-btn-dark !h-[36px]"
+              >
+                {savingBrand ? 'Saving…' : 'Create Brand'}
+              </button>
+            </div>
+          </section>
+        )}
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-          <div className="space-y-6">
-            {loaded && !brand ? (
-              <section className="rounded-3xl border p-5" style={{ borderColor: theme.border }}>
-                <h2 className="text-lg" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
-                  Set up your brand profile
-                </h2>
-                <p className="mt-1 text-xs" style={{ color: theme.muted }}>
-                  Create your brand workspace once so you can launch campaigns and invite creators.
-                </p>
-                <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
-                  <input
-                    value={brandForm.name}
-                    onChange={(e) => setBrandForm((f) => ({ ...f, name: e.target.value }))}
-                    placeholder="Brand name"
-                    className="rounded-2xl border bg-transparent px-4 py-2.5 text-sm outline-none"
-                    style={{ borderColor: theme.border }}
-                  />
-                  <input
-                    value={brandForm.industry}
-                    onChange={(e) => setBrandForm((f) => ({ ...f, industry: e.target.value }))}
-                    placeholder="Industry (optional)"
-                    className="rounded-2xl border bg-transparent px-4 py-2.5 text-sm outline-none"
-                    style={{ borderColor: theme.border }}
-                  />
-                  <button
-                    onClick={() => void createBrand()}
-                    disabled={savingBrand || !brandForm.name.trim()}
-                    className="rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
-                    style={{ backgroundColor: theme.accent, color: theme.accentInk }}
-                  >
-                    {savingBrand ? 'Saving…' : 'Create brand'}
-                  </button>
+        {/* KPI Cards */}
+        {section === 'overview' && (
+          <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4" aria-label="Brand metrics">
+            <article className="rava-card rava-reveal flex min-h-[124px] flex-col justify-between p-[18px_20px]">
+              <div>
+                <div className="text-[12px] text-[#888888]">Live Campaigns</div>
+                <div className="mt-2.5 text-[22px] font-semibold tracking-[-0.4px] text-[#171717] tabular-nums">
+                  {live.length}
                 </div>
-              </section>
-            ) : null}
+              </div>
+              <div className="mt-3.5 flex items-center gap-2">
+                <span className="inline-flex items-center rounded-full bg-[#16b882]/10 px-2 py-0.5 text-[11.5px] font-semibold text-[#16b882]">
+                  Active
+                </span>
+                <span className="text-[11.5px] text-[#888888]">{campaigns.length} total</span>
+              </div>
+            </article>
 
-            <section className="rounded-3xl border p-5" style={{ borderColor: theme.border }}>
-              <h2 className="text-lg" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
-                New campaign
-              </h2>
-              <div className="mt-4 grid gap-3">
+            <article className="rava-card rava-reveal flex min-h-[124px] flex-col justify-between p-[18px_20px]">
+              <div>
+                <div className="text-[12px] text-[#888888]">Allocated Budget</div>
+                <div className="mt-2.5 text-[22px] font-semibold tracking-[-0.4px] text-[#171717] tabular-nums">
+                  {compactInr(totalBudget)}
+                </div>
+              </div>
+              <div className="mt-3.5 flex items-center gap-2">
+                <span className="inline-flex items-center rounded-full bg-[#f4f4f4] px-2 py-0.5 text-[11.5px] font-semibold text-[#555555]">
+                  INR
+                </span>
+                <span className="text-[11.5px] text-[#888888]">escrow-backed</span>
+              </div>
+            </article>
+
+            <article className="rava-card rava-reveal flex min-h-[124px] flex-col justify-between p-[18px_20px]">
+              <div>
+                <div className="text-[12px] text-[#888888]">Creator Deals</div>
+                <div className="mt-2.5 text-[22px] font-semibold tracking-[-0.4px] text-[#171717] tabular-nums">
+                  {deals.length}
+                </div>
+              </div>
+              <div className="mt-3.5 flex items-center gap-2">
+                <span className="inline-flex items-center rounded-full bg-[#f4f4f4] px-2 py-0.5 text-[11.5px] font-semibold text-[#555555]">
+                  Pipeline
+                </span>
+                <span className="text-[11.5px] text-[#888888]">across all drops</span>
+              </div>
+            </article>
+
+            <article className="rava-card rava-reveal flex min-h-[124px] flex-col justify-between p-[18px_20px]">
+              <div>
+                <div className="text-[12px] text-[#888888]">Awaiting Review</div>
+                <div className="mt-2.5 text-[22px] font-semibold tracking-[-0.4px] text-[#171717] tabular-nums">
+                  {pendingReview.length}
+                </div>
+              </div>
+              <div className="mt-3.5 flex items-center gap-2">
+                <span
+                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${
+                    pendingReview.length > 0
+                      ? 'bg-[#f45c44]/10 text-[#f45c44]'
+                      : 'bg-[#16b882]/10 text-[#16b882]'
+                  }`}
+                >
+                  {pendingReview.length > 0 ? 'Action needed' : 'Clear'}
+                </span>
+                <span className="text-[11.5px] text-[#888888]">deliverables</span>
+              </div>
+            </article>
+          </section>
+        )}
+
+        {/* New Campaign Composer */}
+        {(showNewCampaign || (section === 'campaigns' && campaigns.length === 0)) && (
+          <section className="rava-card p-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[14px] font-medium text-[#171717]">Launch New Campaign</h2>
+              {showNewCampaign && (
+                <button type="button" onClick={() => setShowNewCampaign(false)} className="rava-btn-light !h-7">
+                  Cancel
+                </button>
+              )}
+            </div>
+
+            <div className="mt-4 grid gap-3">
+              <div className="grid gap-3 md:grid-cols-2">
                 <input
                   value={form.title}
                   onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-                  placeholder="Campaign title"
-                  className="rounded-2xl border bg-transparent px-4 py-2.5 text-sm outline-none"
-                  style={{ borderColor: theme.border }}
+                  placeholder="Campaign title (e.g. Festive Resort Drop 2026)"
+                  className="rava-input !bg-white"
                 />
-                <textarea
-                  value={form.brief}
-                  onChange={(e) => setForm((f) => ({ ...f, brief: e.target.value }))}
-                  placeholder="Brief: what should creators make?"
-                  rows={3}
-                  className="resize-none rounded-2xl border bg-transparent px-4 py-2.5 text-sm outline-none"
-                  style={{ borderColor: theme.border }}
+                <input
+                  value={form.niches}
+                  onChange={(e) => setForm((f) => ({ ...f, niches: e.target.value }))}
+                  placeholder="Target niches (e.g. fashion, skincare, lifestyle)"
+                  className="rava-input !bg-white"
                 />
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <input
-                    value={form.niches}
-                    onChange={(e) => setForm((f) => ({ ...f, niches: e.target.value }))}
-                    placeholder="Niches (e.g. fashion, beauty)"
-                    aria-label="Campaign niches"
-                    className="rounded-2xl border bg-transparent px-4 py-2.5 text-sm outline-none"
-                    style={{ borderColor: theme.border }}
-                  />
-                  <input
-                    type="date"
-                    value={form.endDate}
-                    onChange={(e) => setForm((f) => ({ ...f, endDate: e.target.value }))}
-                    aria-label="Campaign deadline"
-                    className="rounded-2xl border bg-transparent px-4 py-2.5 text-sm outline-none"
-                    style={{ borderColor: theme.border, color: theme.ink }}
-                  />
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
+              </div>
+
+              <textarea
+                value={form.brief}
+                onChange={(e) => setForm((f) => ({ ...f, brief: e.target.value }))}
+                placeholder="Campaign brief: deliverables, aesthetic direction, key talking points…"
+                rows={3}
+                className="rava-textarea resize-none !bg-white"
+              />
+
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-1.5">
                   {PLATFORMS.map((p) => {
                     const active = form.platforms.includes(p);
                     return (
@@ -279,187 +383,290 @@ export default function BrandHome() {
                         key={p}
                         type="button"
                         onClick={() => togglePlatform(p)}
-                        className="rounded-full border px-3 py-1 text-xs font-semibold capitalize"
-                        style={
+                        className={`rounded-full px-3 py-1 text-[12px] font-medium capitalize transition-colors ${
                           active
-                            ? { backgroundColor: theme.accent, color: theme.accentInk, borderColor: theme.accent }
-                            : { borderColor: theme.border, color: theme.muted }
-                        }
+                            ? 'bg-[#171717] text-white'
+                            : 'border border-[#eeeeee] bg-[#fafafa] text-[#666666] hover:text-[#171717]'
+                        }`}
                       >
                         {p}
                       </button>
                     );
                   })}
                 </div>
-                <div className="flex flex-wrap gap-3">
-                  <input
-                    type="number"
-                    value={form.budgetInr}
-                    onChange={(e) => setForm((f) => ({ ...f, budgetInr: Number(e.target.value) }))}
-                    aria-label="Budget in INR"
-                    className="w-36 rounded-2xl border bg-transparent px-4 py-2.5 text-sm outline-none"
-                    style={{ borderColor: theme.border }}
-                  />
-                  <select
-                    value={form.type}
-                    onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}
-                    aria-label="Campaign type"
-                    className="rounded-2xl border bg-transparent px-4 py-2.5 text-sm outline-none"
-                    style={{ borderColor: theme.border, color: theme.ink }}
-                  >
-                    <option value="activation">Activation</option>
-                    <option value="product_launch">Product launch</option>
-                  </select>
-                  <button
-                    onClick={() => void createCampaign()}
-                    disabled={creating || (loaded && !brand)}
-                    className="ml-auto rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
-                    style={{ backgroundColor: theme.accent, color: theme.accentInk }}
-                  >
-                    {creating ? 'Launching…' : 'Launch campaign'}
+
+                <input
+                  type="number"
+                  value={form.budgetInr}
+                  onChange={(e) => setForm((f) => ({ ...f, budgetInr: Number(e.target.value) }))}
+                  aria-label="Budget in INR"
+                  className="rava-input !w-36 !bg-white"
+                />
+
+                <select
+                  value={form.type}
+                  onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}
+                  aria-label="Campaign type"
+                  className="rava-input !w-40 !bg-white"
+                >
+                  <option value="activation">Activation</option>
+                  <option value="product_launch">Product Launch</option>
+                </select>
+
+                <input
+                  type="date"
+                  value={form.endDate}
+                  onChange={(e) => setForm((f) => ({ ...f, endDate: e.target.value }))}
+                  aria-label="Deadline"
+                  className="rava-input !w-40 !bg-white"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => void createCampaign()}
+                  disabled={creating || (loaded && !brand) || !form.title.trim() || !form.brief.trim()}
+                  className="rava-btn-dark ml-auto !h-[36px] !px-5"
+                >
+                  {creating ? 'Launching…' : 'Launch Campaign'}
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Workspace Split: Creator Deals Table + Live Campaigns Rail */}
+        {(section === 'overview' || section === 'deals') && (
+          <section className={`grid gap-3.5 ${section === 'overview' ? 'xl:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)] items-start' : 'grid-cols-1'}`}>
+            {/* Creator Deals & Deliverable Approvals Table */}
+            <article className="rava-card p-[18px_20px]">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-[13.5px] font-medium text-[#171717]">
+                  Creator Deals &amp; Deliverable Approvals
+                </h2>
+                <Link to="/matches/influencers" className="rava-btn-light">
+                  Discover Creators →
+                </Link>
+              </div>
+
+              {filteredDeals.length === 0 ? (
+                <div className="mt-5 rounded-[10px] border border-dashed border-[#dddddd] bg-[#fafafa] px-5 py-8 text-center">
+                  <p className="text-[13px] font-medium text-[#171717]">No creator deals yet</p>
+                  <p className="mt-1 text-[12px] text-[#777777]">
+                    Launch a campaign or discover creators to send your first brief.
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full border-collapse text-left">
+                    <thead>
+                      <tr className="text-[12px] font-medium text-[#888888]">
+                        <th className="pb-2.5 pr-3">Creator / Deal</th>
+                        <th className="px-3 pb-2.5">Deliverables</th>
+                        <th className="px-3 pb-2.5">Status</th>
+                        <th className="pb-2.5 pl-3 text-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredDeals.map((deal) => (
+                        <tr key={deal.id} className="border-t border-[#eeeeee] hover:bg-[#fafafa]">
+                          <td className="py-3.5 pr-3 align-top">
+                            <div className="font-medium text-[#171717]">
+                              Creator #{String(deal.influencerUid || deal.id).slice(0, 8)}
+                            </div>
+                            {deal.stage === 'submitted' && (
+                              <div className="mt-2 flex gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => void advance(deal, 'approved')}
+                                  className="rava-btn-dark !h-[26px] !px-2.5 !text-[11.5px] !shadow-none"
+                                >
+                                  Approve Deliverable
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => void advance(deal, 'in_progress')}
+                                  className="rava-btn-light !h-[26px] !px-2.5 !text-[11.5px]"
+                                >
+                                  Request Revision
+                                </button>
+                              </div>
+                            )}
+                            {deal.stage === 'approved' && (
+                              <button
+                                type="button"
+                                onClick={() => void advance(deal, 'paid')}
+                                className="rava-btn-dark mt-2 !h-[26px] !bg-[#16b882] !px-2.5 !text-[11.5px] !shadow-none hover:!bg-[#139c6e]"
+                              >
+                                Release Escrow Payout
+                              </button>
+                            )}
+                          </td>
+                          <td className="px-3 py-3.5 align-top text-[#666666] tabular-nums">
+                            {deal.deliverables?.length ?? 0} submitted
+                          </td>
+                          <td className="px-3 py-3.5 align-top">
+                            <span className={statusChipClass(deal.stage)}>
+                              {deal.stage.replace('_', ' ')}
+                            </span>
+                          </td>
+                          <td className="py-3.5 pl-3 text-right align-top font-medium text-[#171717] tabular-nums">
+                            ₹{Number(deal.amountInr || 0).toLocaleString('en-IN')}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </article>
+
+            {/* Right Rail: Active Campaigns & Creator Matching */}
+            {section === 'overview' && (
+              <article className="rava-card p-[18px_20px]">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-[13.5px] font-medium text-[#171717]">Active Campaigns</h2>
+                  <button type="button" onClick={() => setSection('campaigns')} className="text-[12px] font-medium text-[#666666] hover:text-[#171717]">
+                    View all
                   </button>
                 </div>
-              </div>
-            </section>
 
-            <section className="rounded-3xl border p-5" style={{ borderColor: theme.border }}>
-              <h2 className="text-lg" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
-                Campaigns
-              </h2>
-              {campaigns.length === 0 ? (
-                <p className="mt-3 text-sm" style={{ color: theme.muted }}>
-                  Nothing launched yet. Your first activation is one brief away.
-                </p>
-              ) : (
-                <ul className="mt-4 space-y-3">
-                  {campaigns.map((c) => (
-                    <li key={c.id} className="rounded-2xl border p-4" style={{ borderColor: theme.border }}>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm font-semibold">{c.title}</span>
-                        <StatusPill status={c.status} />
-                      </div>
-                      <p className="mt-1 line-clamp-2 text-xs" style={{ color: theme.muted }}>
-                        {c.brief}
-                      </p>
-                      <p className="mt-2 text-xs" style={{ color: theme.muted }}>
-                        ₹{Number(c.budgetInr).toLocaleString('en-IN')} · {c.type.replace('_', ' ')} ·{' '}
-                        {c.deliverables?.length ?? 0} deliverables
-                      </p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {c.status === 'live' ? (
-                          <>
+                {filteredCampaigns.length === 0 ? (
+                  <p className="mt-4 text-[12.5px] text-[#777777]">
+                    No campaigns launched yet. Click &ldquo;+ Launch Campaign&rdquo; to publish your first brief.
+                  </p>
+                ) : (
+                  <div className="mt-4 space-y-3">
+                    {filteredCampaigns.slice(0, 4).map((c) => (
+                      <div key={c.id} className="rounded-[10px] border border-[#eeeeee] bg-[#fafafa] p-3.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[13px] font-medium text-[#171717]">{c.title}</span>
+                          <span className={statusChipClass(c.status)}>{c.status}</span>
+                        </div>
+                        <p className="mt-1 line-clamp-2 text-[12px] text-[#666666]">{c.brief}</p>
+                        <div className="mt-2.5 flex items-center justify-between text-[12px] text-[#888888]">
+                          <span className="font-medium text-[#171717] tabular-nums">
+                            ₹{Number(c.budgetInr || 0).toLocaleString('en-IN')}
+                          </span>
+                          {c.status === 'live' && (
                             <button
+                              type="button"
                               onClick={() => void findCreators(c.id)}
                               disabled={matchBusy === c.id}
-                              className="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50"
-                              style={{ backgroundColor: theme.accent, color: theme.accentInk }}
+                              className="rava-btn-dark !h-[26px] !px-2.5 !text-[11.5px] !shadow-none"
                             >
-                              {matchBusy === c.id ? 'Finding…' : 'Find creators'}
+                              {matchBusy === c.id ? 'Matching…' : 'Find Creators'}
                             </button>
-                            <button
-                              onClick={() => void campaignsApi.update(c.id, { status: 'paused' }).then(load)}
-                              className="rounded-full border px-3 py-1 text-xs font-semibold"
-                              style={{ borderColor: theme.border }}
-                            >
-                              Pause
-                            </button>
-                          </>
+                          )}
+                        </div>
+                        {matches[c.id]?.length ? (
+                          <div className="mt-3 space-y-2 border-t border-[#eeeeee] pt-2.5">
+                            {matches[c.id].map((creator) => (
+                              <div key={creator.id} className="flex items-center justify-between gap-2 text-[12px]">
+                                <span className="truncate font-medium text-[#171717]">
+                                  {creator.name || creator.username || creator.id.slice(0, 8)}
+                                  <span className="ml-1.5 text-[11px] font-normal text-[#16b882]">
+                                    {creator.score}% fit
+                                  </span>
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => void invite(c.id, creator.id)}
+                                  className="rava-btn-light !h-[24px] !px-2 !text-[11px]"
+                                >
+                                  Invite
+                                </button>
+                              </div>
+                            ))}
+                          </div>
                         ) : null}
                       </div>
-                      {matches[c.id]?.length ? (
-                        <ul className="mt-3 space-y-2 border-t pt-3" style={{ borderColor: theme.border }}>
-                          {matches[c.id].map((creator) => (
-                            <li key={creator.id} className="flex items-center gap-3">
-                              <span className="min-w-0 flex-1 truncate text-xs">
-                                {creator.name || creator.username || creator.id.slice(0, 8)}
-                                <span className="ml-2 opacity-50">fit {creator.score}</span>
-                              </span>
-                              <button
-                                onClick={() => void invite(c.id, creator.id)}
-                                className="rounded-full border px-3 py-1 text-xs font-semibold"
-                                style={{ borderColor: theme.border }}
-                              >
-                                Invite
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+                    ))}
+                  </div>
+                )}
+              </article>
+            )}
+          </section>
+        )}
 
-            <section className="rounded-3xl border p-5" style={{ borderColor: theme.border }}>
-              <h2 className="text-lg" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
-                Creator deals
-              </h2>
-              {deals.length === 0 ? (
-                <p className="mt-3 text-sm" style={{ color: theme.muted }}>
-                  No creator deals yet. Conductor can find and draft outreach for matching creators.
-                </p>
-              ) : (
-                <ul className="mt-4 space-y-3">
-                  {deals.map((deal) => (
-                    <li key={deal.id} className="rounded-2xl border p-4" style={{ borderColor: theme.border }}>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <StatusPill status={deal.stage} />
-                        <span className="text-sm font-semibold">₹{Number(deal.amountInr).toLocaleString('en-IN')}</span>
-                      </div>
-                      <p className="mt-1 text-xs" style={{ color: theme.muted }}>
-                        Creator {deal.influencerUid.slice(0, 8)}… · updated {new Date(deal.updatedAt).toLocaleDateString()}
-                      </p>
-                      {deal.deliverableUrl ? (
-                        <a
-                          href={deal.deliverableUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-2 inline-block text-xs underline opacity-85 hover:opacity-100"
-                        >
-                          View deliverable →
-                        </a>
-                      ) : null}
-                      {deal.stage === 'submitted' ? (
-                        <div className="mt-3 flex gap-2">
-                          <button
-                            onClick={() => void advance(deal, 'approved')}
-                            className="rounded-full px-3.5 py-1.5 text-xs font-semibold"
-                            style={{ backgroundColor: theme.accent, color: theme.accentInk }}
-                          >
-                            Approve
-                          </button>
-                          <button
-                            onClick={() => void advance(deal, 'in_progress')}
-                            className="rounded-full border px-3.5 py-1.5 text-xs font-semibold"
-                            style={{ borderColor: theme.border }}
-                          >
-                            Request changes
-                          </button>
-                        </div>
-                      ) : null}
-                      {deal.stage === 'approved' ? (
+        {/* Full Campaigns Grid View */}
+        {section === 'campaigns' && (
+          <section className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+            {filteredCampaigns.map((c) => (
+              <article key={c.id} className="rava-card flex flex-col justify-between p-5">
+                <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="text-[15px] font-medium text-[#171717]">{c.title}</h3>
+                    <span className={statusChipClass(c.status)}>{c.status}</span>
+                  </div>
+                  <p className="mt-2 text-[13px] leading-relaxed text-[#666666]">{c.brief}</p>
+                  <p className="mt-3 text-[12px] text-[#888888]">
+                    Budget <strong className="font-semibold text-[#171717]">₹{Number(c.budgetInr || 0).toLocaleString('en-IN')}</strong> · {c.type.replace('_', ' ')}
+                  </p>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#eeeeee] pt-3.5">
+                  {c.status === 'live' && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => void findCreators(c.id)}
+                        disabled={matchBusy === c.id}
+                        className="rava-btn-dark !h-[30px] !px-3 !text-[12px] !shadow-none"
+                      >
+                        {matchBusy === c.id ? 'Finding…' : 'AI Match Creators'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void campaignsApi.update(c.id, { status: 'paused' }).then(load)}
+                        className="rava-btn-light !h-[30px] !px-3 !text-[12px]"
+                      >
+                        Pause
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {matches[c.id]?.length ? (
+                  <div className="mt-3 space-y-2 border-t border-[#eeeeee] pt-3">
+                    {matches[c.id].map((creator) => (
+                      <div key={creator.id} className="flex items-center justify-between gap-2 text-[12.5px]">
+                        <span className="truncate font-medium text-[#171717]">
+                          {creator.name || creator.username || creator.id.slice(0, 8)}
+                          <span className="ml-2 text-[11px] text-[#16b882]">fit {creator.score}</span>
+                        </span>
                         <button
-                          onClick={() => void advance(deal, 'paid')}
-                          className="mt-3 rounded-full px-3.5 py-1.5 text-xs font-semibold"
-                          style={{ backgroundColor: theme.accent, color: theme.accentInk }}
+                          type="button"
+                          onClick={() => void invite(c.id, creator.id)}
+                          className="rava-btn-light !h-[26px] !px-2.5 !text-[11.5px]"
                         >
-                          Mark paid
+                          Invite
                         </button>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </article>
+            ))}
+          </section>
+        )}
 
-          <div className="space-y-6">
-            <ApprovalInbox />
+        {/* Approval Inbox */}
+        {section === 'overview' && <ApprovalInbox onCountChange={setPendingApprovals} />}
+
+        {/* Bottom Status Strip */}
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#eeeeee] pt-3.5 text-[11.5px] text-[#888888]">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#16b882]" />
+              Escrow payouts enabled
+            </span>
+            <Link to="/brand/performance" className="hover:text-[#171717]">
+              Campaign Performance &amp; ROI →
+            </Link>
           </div>
-        </div>
+          <span>Rava Brand Workspace · app.rava.one</span>
+        </footer>
       </div>
-      <ConductorPanel />
-    </div>
+    </PortalShell>
   );
 }

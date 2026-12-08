@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
 import { conductorApi } from '@reelbazaar/api';
-import { StatusPill } from '@reelbazaar/ui';
-import { useRole } from '../context/RoleContext';
 import type { ConductorAction } from '@reelbazaar/config';
 
-export function formatActionSummary(action: ConductorAction): { title: string; detail: string; approveLabel: string } {
+export function formatActionSummary(action: ConductorAction): {
+  title: string;
+  detail: string;
+  approveLabel: string;
+  dotColor: string;
+  tag: string;
+} {
   const p = action.payload ?? {};
   const str = (k: string) => (p[k] !== undefined && p[k] !== null ? String(p[k]) : '');
   const dateStr = (k: string) => {
     const raw = str(k);
     if (!raw) return '';
     const d = new Date(raw);
-    return Number.isNaN(d.getTime()) ? raw : d.toLocaleDateString();
+    return Number.isNaN(d.getTime()) ? raw : d.toLocaleDateString('en-IN');
   };
 
   switch (action.kind) {
@@ -20,55 +24,73 @@ export function formatActionSummary(action: ConductorAction): { title: string; d
         title: 'Deal deadline approaching',
         detail: `Due ${dateStr('deadline') || 'soon'}${str('dealId') ? ` · Deal ${str('dealId').slice(0, 8)}` : ''}`,
         approveLabel: 'Acknowledge',
+        dotColor: '#f45c44',
+        tag: 'Timeline',
       };
     case 'campaign_match':
       return {
         title: `Campaign match: ${str('title') || 'New campaign'}`,
-        detail: p.score !== undefined ? `Fit score ${str('score')}` : 'Matches your profile',
-        approveLabel: 'Acknowledge',
+        detail: p.score !== undefined ? `Fit score ${str('score')}% — matches your audience` : 'Matches your profile',
+        approveLabel: 'Approve',
+        dotColor: '#8b5cf6',
+        tag: 'Match',
       };
     case 'compliance_expiry':
       return {
         title: `Expiring document: ${str('title') || 'Compliance doc'}`,
         detail: `Expires ${dateStr('expiresAt') || 'soon'}`,
         approveLabel: 'Acknowledge',
+        dotColor: '#0ea5e9',
+        tag: 'Compliance',
       };
     case 'send_email':
     case 'draft_outreach_email':
       return {
-        title: action.kind === 'send_email' ? 'Send outreach email' : 'Save email draft',
+        title: action.kind === 'send_email' ? 'Send outreach email' : 'Draft outreach pitch',
         detail: `To ${str('to')} — ${str('subject')}`,
         approveLabel: 'Approve',
+        dotColor: '#ec4890',
+        tag: 'Outreach',
       };
     case 'request_payout':
       return {
-        title: 'Request payout',
-        detail: `₹${Number(p.amountInr || 0).toLocaleString('en-IN')}`,
+        title: 'Request escrow payout',
+        detail: `₹${Number(p.amountInr || 0).toLocaleString('en-IN')} to linked bank`,
         approveLabel: 'Approve',
+        dotColor: '#16b882',
+        tag: 'Payout',
       };
     case 'create_campaign':
       return {
-        title: `Create campaign: ${str('title') || 'Untitled'}`,
+        title: `Launch campaign: ${str('title') || 'Untitled'}`,
         detail: `₹${Number(p.budgetInr || 0).toLocaleString('en-IN')} · ${str('type').replace('_', ' ')}`,
         approveLabel: 'Approve',
+        dotColor: '#2563eb',
+        tag: 'Campaign',
       };
     case 'update_deal_stage':
       return {
-        title: 'Update deal stage',
+        title: 'Advance deal stage',
         detail: `Move deal ${str('dealId').slice(0, 8)} to ${str('stage').replace('_', ' ')}`,
         approveLabel: 'Approve',
+        dotColor: '#16b882',
+        tag: 'Pipeline',
       };
     case 'add_compliance_doc':
       return {
         title: `Add compliance doc: ${str('title')}`,
         detail: str('kind').replace('_', ' '),
         approveLabel: 'Approve',
+        dotColor: '#0ea5e9',
+        tag: 'Compliance',
       };
     case 'link_social_account':
       return {
         title: `Link ${str('platform')} account`,
         detail: `@${str('handle')}`,
         approveLabel: 'Approve',
+        dotColor: '#8b5cf6',
+        tag: 'Social',
       };
     default: {
       const pairs = Object.entries(p)
@@ -76,15 +98,20 @@ export function formatActionSummary(action: ConductorAction): { title: string; d
         .map(([k, v]) => `${k}: ${String(v)}`);
       return {
         title: action.kind.replace(/_/g, ' '),
-        detail: pairs.join(' · ') || 'Review action',
+        detail: pairs.join(' · ') || 'Review proposed action',
         approveLabel: 'Approve',
+        dotColor: '#8b5cf6',
+        tag: 'Conductor',
       };
     }
   }
 }
 
-export default function ApprovalInbox() {
-  const { theme } = useRole();
+interface ApprovalInboxProps {
+  onCountChange?: (count: number) => void;
+}
+
+export default function ApprovalInbox({ onCountChange }: ApprovalInboxProps) {
   const [actions, setActions] = useState<ConductorAction[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -95,10 +122,11 @@ export default function ApprovalInbox() {
     try {
       const res = await conductorApi.actions('proposed');
       setActions(res.actions);
+      onCountChange?.(res.actions.length);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load actions');
     }
-  }, []);
+  }, [onCountChange]);
 
   useEffect(() => {
     void load();
@@ -136,76 +164,96 @@ export default function ApprovalInbox() {
   }
 
   return (
-    <section aria-labelledby="inbox-title" className="rounded-3xl border p-5" style={{ borderColor: theme.border }}>
-      <div className="flex items-center justify-between">
-        <h2 id="inbox-title" className="text-lg" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
-          Approval inbox
-        </h2>
-        <span className="text-xs" style={{ color: theme.muted }}>
-          {actions.length} pending
-        </span>
-      </div>
+    <section id="approval-inbox" aria-labelledby="inbox-title" className="rava-inbox-wrap">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-baseline gap-3">
+          <h2 id="inbox-title" className="text-[20px] font-medium tracking-[-0.5px] text-[#171717]">
+            Approval Inbox
+          </h2>
+          <span className="text-[12px] text-[#888888]">
+            {actions.length} {actions.length === 1 ? 'proposal' : 'proposals'} waiting
+          </span>
+        </div>
 
-      <div className="mt-3 flex items-center justify-between rounded-2xl border px-3.5 py-2.5" style={{ borderColor: theme.border }}>
-        <span className="text-xs">Proactive suggestions</span>
-        <button
-          onClick={() => void toggleProactive()}
-          disabled={prefBusy}
-          role="switch"
-          aria-checked={proactive}
-          className="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50"
-          style={{
-            backgroundColor: proactive ? theme.accent : 'transparent',
-            color: proactive ? theme.accentInk : theme.muted,
-            border: `1px solid ${theme.border}`,
-          }}
-        >
-          {proactive ? 'On' : 'Off'}
-        </button>
+        <div className="flex items-center gap-2.5 rounded-full border border-[#eeeeee] bg-white px-3 py-1.5">
+          <span className="text-[12px] text-[#666666]">Conductor proactive checks</span>
+          <button
+            type="button"
+            onClick={() => void toggleProactive()}
+            disabled={prefBusy}
+            role="switch"
+            aria-checked={proactive}
+            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors disabled:opacity-50 ${
+              proactive
+                ? 'bg-[#16b882]/15 text-[#16b882]'
+                : 'bg-[#f4f4f4] text-[#888888]'
+            }`}
+          >
+            {proactive ? 'Active' : 'Paused'}
+          </button>
+        </div>
       </div>
 
       {actions.length === 0 ? (
-        <p className="mt-3 text-sm" style={{ color: theme.muted }}>
-          Conductor has nothing waiting for you. Proactive checks run in the background.
-        </p>
+        <div className="rava-card flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+          <div className="flex items-center gap-3">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#16b882]" />
+            <p className="text-[13px] text-[#555555]">
+              All clear — Conductor has no pending proposals. Proactive checks for brand matches, deal deadlines, and compliance expiries run automatically.
+            </p>
+          </div>
+          <span className="text-[11.5px] text-[#888888]">Human-in-the-loop</span>
+        </div>
       ) : (
-        <ul className="mt-4 space-y-3">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
           {actions.map((a) => {
             const view = formatActionSummary(a);
             return (
-              <li key={a.id} className="rounded-2xl border p-3.5" style={{ borderColor: theme.border }}>
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusPill status="proposed" />
-                  <span className="text-sm font-semibold">{view.title}</span>
+              <article
+                key={a.id}
+                className="rava-card flex min-h-[148px] flex-col justify-between gap-3.5 p-4 transition-colors hover:border-[#333333]"
+              >
+                <div>
+                  <div className="flex items-center gap-2 text-[11.5px] text-[#888888]">
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full border-[1.5px] border-white shadow-sm"
+                      style={{ backgroundColor: view.dotColor }}
+                    />
+                    <span>Conductor · {view.tag}</span>
+                  </div>
+                  <p className="mt-2.5 text-[14px] font-medium leading-[20px] text-[#171717]">
+                    {view.title}
+                  </p>
+                  <p className="mt-1 line-clamp-2 text-[12px] leading-[17px] text-[#666666]">
+                    {view.detail}
+                  </p>
                 </div>
-                <p className="mt-1.5 line-clamp-2 text-xs" style={{ color: theme.muted }}>
-                  {view.detail}
-                </p>
-                <div className="mt-2.5 flex gap-2">
+
+                <div className="flex items-center justify-between gap-2 pt-1">
                   <button
+                    type="button"
                     onClick={() => void resolve(a, true)}
                     disabled={busyId === a.id}
-                    className="rounded-full px-3.5 py-1.5 text-xs font-semibold disabled:opacity-50"
-                    style={{ backgroundColor: theme.accent, color: theme.accentInk }}
+                    className="rava-btn-dark !h-[30px] !px-3 !text-[12px] !shadow-none"
                   >
                     {view.approveLabel}
                   </button>
                   <button
+                    type="button"
                     onClick={() => void resolve(a, false)}
                     disabled={busyId === a.id}
-                    className="rounded-full border px-3.5 py-1.5 text-xs font-semibold disabled:opacity-50"
-                    style={{ borderColor: theme.border }}
+                    className="rava-btn-light !h-[30px] !px-2.5 !text-[12px]"
                   >
                     Dismiss
                   </button>
                 </div>
-              </li>
+              </article>
             );
           })}
-        </ul>
+        </div>
       )}
 
-      {error ? <p className="mt-3 text-xs text-[#C6524A]">{error}</p> : null}
+      {error && <p className="mt-3 text-[12px] text-[#f45c44]">{error}</p>}
     </section>
   );
 }

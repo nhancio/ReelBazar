@@ -25,10 +25,10 @@ import BrandHome from './spaces/brand/BrandHome';
 export default function App() {
   const { firebaseUser, loading, isRegistered, guestMode, user } = useAuth();
   const interests = user?.interests?.length ? user.interests : user?.productCategories || [];
+  const needsRoleOnboarding = Boolean(firebaseUser && !guestMode && user && !user.role);
   const needsOnboarding = Boolean(firebaseUser && !guestMode && user && (!user.username?.trim() || interests.length === 0));
-  const needsRoleOnboarding = Boolean(firebaseUser && !guestMode && user && !user.role && !user.persona);
   const role = roleFromUser(user);
-  const home = needsOnboarding ? '/onboarding' : needsRoleOnboarding ? '/onboarding/role' : role === 'brand' ? '/brand' : '/influencer';
+  const home = needsRoleOnboarding ? '/onboarding/role' : needsOnboarding ? '/onboarding' : role === 'brand' ? '/brand' : '/influencer';
 
   if (loading) {
     return (

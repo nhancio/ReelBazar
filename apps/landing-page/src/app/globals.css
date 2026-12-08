@@ -2655,88 +2655,18 @@ body.modal-open {
 
 
 /* ============================================================
-   /myvalue — The Value Issue (editorial Instagram worth card)
+   /myvalue — Creator Valuation Studio
    ============================================================ */
-.myvalue{
-  --paper:#f6efe6;--ink:#1a1114;--muted:#6f6159;--pink:#e11d6f;--rule:rgba(26,17,20,.18);--card:#fffdf8;
-  min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:22px 18px 28px;
-  background:radial-gradient(ellipse 90% 45% at 50% -10%,#f3d9e4 0%,transparent 62%),var(--paper);
-  color:var(--ink)
+@keyframes mv-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-.myvalue-top{width:min(720px,100%);display:flex;justify-content:space-between;align-items:center;padding-top:6px}
-.myvalue-logo{font-family:var(--font-bodoni),Didot,Georgia,serif;font-weight:700;font-size:1.55rem;letter-spacing:.04em}
-.myvalue-badge{font-size:.62rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:6px 10px;border:1px solid var(--ink);color:var(--ink)}
-.myvalue-hero{width:min(720px,100%);text-align:center;margin-top:7vh}
-.myvalue-hero>*{animation:mv-rise .6s cubic-bezier(.2,.7,.2,1) both}
-.myvalue-hero>*:nth-child(2){animation-delay:.05s}
-.myvalue-hero>*:nth-child(3){animation-delay:.1s}
-.myvalue-hero>*:nth-child(4){animation-delay:.15s}
-.myvalue-hero>*:nth-child(5),.myvalue-hero>*:nth-child(6){animation-delay:.2s}
-.myvalue-hero>*:nth-child(n+7){animation-delay:.25s}
-@keyframes mv-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.myvalue-eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:var(--pink);margin:0 0 18px}
-.myvalue-hero h1{font-family:var(--font-bodoni),Didot,Georgia,serif;font-weight:500;font-size:clamp(2.6rem,8vw,4.4rem);line-height:.98;letter-spacing:-.01em;margin:0 0 18px}
-.myvalue-hero h1 em{font-style:italic;color:var(--pink)}
-.myvalue-sub{max-width:46ch;margin:0 auto 30px;color:var(--muted);line-height:1.65;font-size:.95rem}
-.myvalue-form{display:flex;align-items:center;gap:10px;border-bottom:1.5px solid var(--ink);padding:8px 2px;max-width:480px;margin:0 auto}
-.myvalue-form>span{font-family:var(--font-bodoni),Didot,Georgia,serif;font-size:1.5rem;font-style:italic;color:var(--pink)}
-.myvalue-form input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:var(--font-bodoni),Didot,Georgia,serif;font-size:1.35rem;color:var(--ink)}
-.myvalue-form input::placeholder{color:rgba(26,17,20,.35);font-style:italic}
-.myvalue-form button{border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;font:inherit;font-size:.64rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;padding:12px 16px;white-space:nowrap;transition:background .2s ease,color .2s ease,transform .2s ease}
-.myvalue-form button:hover:not(:disabled){transform:translateY(-1px)}
-.myvalue-form button:disabled{opacity:.55;cursor:wait}
-.myvalue-or{display:flex;align-items:center;gap:14px;max-width:480px;margin:20px auto;color:var(--muted);font-family:var(--font-bodoni),Didot,Georgia,serif;font-style:italic;font-size:.9rem}
-.myvalue-or span{flex:1;height:1px;background:var(--rule)}
-.myvalue-connect{background:none;border:1px solid var(--ink);color:var(--ink);cursor:pointer;font:inherit;font-size:.64rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;padding:13px 20px;transition:background .2s ease,color .2s ease}
-.myvalue-connect:hover:not(:disabled){background:var(--ink);color:var(--paper)}
-.myvalue-connect:disabled{opacity:.55;cursor:wait}
-.myvalue-fine{max-width:48ch;margin:16px auto 0;font-size:.72rem;line-height:1.6;color:var(--muted)}
-.myvalue-notice{max-width:480px;margin:20px auto 0;border:1px solid var(--rule);background:var(--card);padding:14px 16px;font-size:.85rem;line-height:1.55;font-style:italic;font-family:var(--font-bodoni),Didot,Georgia,serif}
-.myvalue-notice button,.myvalue-sample{background:none;border:0;color:var(--pink);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
-.myvalue-sample{margin-top:20px;font-family:var(--font-bodoni),Didot,Georgia,serif;font-style:italic;font-size:.95rem}
-.myvalue-card{
-  width:min(720px,100%);margin-top:42px;background:var(--card);border:1px solid var(--ink);
-  padding:34px 30px 26px;box-shadow:10px 10px 0 rgba(26,17,20,.08);
-  animation:mv-card .7s cubic-bezier(.2,.7,.2,1) both
+.mv-pass {
+  animation: mv-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes mv-card{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
-.myvalue-sampletag{display:inline-block;margin:0 0 18px;padding:5px 10px;border:1px solid var(--pink);color:var(--pink);font-size:.6rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;transform:rotate(-2deg)}
-.myvalue-cardhead{display:flex;gap:14px;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--ink)}
-.myvalue-cardhead img,.myvalue-avatar{width:56px;height:56px;border-radius:50%;flex:0 0 auto}
-.myvalue-cardhead img{object-fit:cover;border:1px solid var(--ink)}
-.myvalue-avatar{display:grid;place-items:center;background:var(--ink);color:var(--paper);font-family:var(--font-bodoni),Didot,Georgia,serif;font-size:1.4rem}
-.myvalue-cardhead strong{display:block;font-family:var(--font-bodoni),Didot,Georgia,serif;font-style:italic;font-weight:500;font-size:1.45rem;word-break:break-word;line-height:1.1}
-.myvalue-cardhead span{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.myvalue-worthlabel{margin:26px 0 6px;font-size:.62rem;font-weight:800;letter-spacing:.32em;text-transform:uppercase;color:var(--pink)}
-.myvalue-worth{margin:0;font-family:var(--font-bodoni),Didot,Georgia,serif;font-weight:500;font-size:clamp(3.2rem,12vw,5.4rem);line-height:.95;letter-spacing:-.01em;animation:mv-number 1s cubic-bezier(.2,.7,.2,1) both .15s}
-@keyframes mv-number{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
-.myvalue-formula{margin:10px 0 0;font-family:var(--font-bodoni),Didot,Georgia,serif;font-style:italic;font-size:.85rem;line-height:1.6;color:var(--muted)}
-.myvalue-rates{margin-top:26px;border-top:1px solid var(--ink)}
-.myvalue-rates>div{display:flex;justify-content:space-between;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--rule)}
-.myvalue-rates span{font-size:.62rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
-.myvalue-rates strong{font-family:var(--font-bodoni),Didot,Georgia,serif;font-weight:500;font-size:1.5rem}
-.myvalue-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:26px;border-top:1px solid var(--rule)}
-.myvalue-stats>div{padding:14px 10px 4px 0}
-.myvalue-stats span{display:block;font-size:.58rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-.myvalue-stats strong{font-family:var(--font-bodoni),Didot,Georgia,serif;font-weight:500;font-size:1.2rem}
-.myvalue-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.myvalue-actions button{border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer;font:inherit;font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;padding:12px 16px;transition:background .2s ease,color .2s ease}
-.myvalue-actions button:hover{background:var(--ink);color:var(--paper)}
-.myvalue-actions button:first-child{background:var(--pink);border-color:var(--pink);color:#fff}
-.myvalue-actions button:first-child:hover{background:var(--ink);border-color:var(--ink)}
-.myvalue-disclaimer{margin:18px 0 0;font-size:.64rem;line-height:1.6;color:var(--muted)}
-.myvalue-next{margin-top:22px;padding-top:18px;border-top:1px dashed var(--rule);display:flex;flex-direction:column;gap:8px}
-.myvalue-next a{align-self:flex-start;background:var(--ink);color:var(--paper);text-decoration:none;font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;padding:13px 18px;transition:background .2s ease}
-.myvalue-next a:hover{background:var(--pink)}
-.myvalue-next span{font-family:var(--font-bodoni),Didot,Georgia,serif;font-style:italic;font-size:.78rem;color:var(--muted)}
-.myvalue-foot{margin-top:auto;padding-top:38px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-size:.68rem;letter-spacing:.06em;color:var(--muted)}
-.myvalue-foot a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--rule)}
-@media(max-width:560px){
-  .myvalue-stats{grid-template-columns:repeat(2,1fr)}
-  .myvalue-form button{padding:11px 12px;letter-spacing:.14em}
-  .myvalue-card{padding:24px 20px 20px;box-shadow:6px 6px 0 rgba(26,17,20,.08)}
-  .myvalue-hero{margin-top:4vh}
+.mv-number {
+  animation: mv-fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@media(prefers-reduced-motion:reduce){
-  .myvalue-hero>*,.myvalue-card,.myvalue-worth{animation:none}
+@media (prefers-reduced-motion: reduce) {
+  .mv-pass, .mv-number { animation: none; }
 }

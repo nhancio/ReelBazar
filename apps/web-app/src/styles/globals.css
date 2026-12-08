@@ -2,132 +2,237 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Height of the app canvas.
-   On a phone the canvas IS the viewport. On desktop the app renders inside a simulated
-   430x932 phone, so `100dvh` there means the whole browser window — taller than the frame,
-   which pushed every bottom-anchored overlay (product CTA, action rail, nav) out of sight.
-   Screens use `min-h-[var(--app-h)]` instead of `100dvh` so they size to the canvas they are
-   actually in. Keep the desktop value in sync with the #root height rule below. */
 :root {
   --app-h: 100dvh;
+
+  /* Juice Portal Design System */
+  --bg-main: #fafafa;
+  --bg-sidebar: #111111;
+  --bg-card: #ffffff;
+  --bg-subtle: #f7f7f7;
+
+  --ink-primary: #171717;
+  --ink-active: #333333;
+  --ink-placeholder: #777777;
+  --ink-secondary: #555555;
+  --ink-muted: #666666;
+  --ink-subtle: #777777;
+  --ink-caption: #888888;
+  --ink-sidebar-muted: #999999;
+  --ink-sidebar-icon: #aaaaaa;
+
+  --border-card: #eeeeee;
+  --border-tile: #dddddd;
+  --border-topbar: #f0f0f0;
+  --border-sidebar: #242424;
+  --border-sidebar-footer: #202020;
+
+  --accent-emerald: #16b882;
+  --accent-emerald-bg: rgba(22, 184, 130, 0.09);
+  --accent-tab: #17ba85;
+  --accent-coral: #f45c44;
+  --accent-coral-bg: rgba(244, 92, 68, 0.08);
+  --accent-dispute-bg: rgba(250, 139, 118, 0.12);
+  --accent-bell: #fa8b76;
+
+  --dot-ig: #8b5cf6;
+  --dot-x: #2563eb;
+  --dot-li: #0ea5e9;
+  --dot-yt: #ec4890;
+
+  --radius-card: 12px;
+  --radius-btn: 8px;
+  --radius-search: 7px;
+  --radius-sm: 6px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-ai: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 @layer base {
+  html,
   body {
-    @apply antialiased overflow-hidden;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    height: 100dvh;
+    min-height: 100%;
+    width: 100%;
     margin: 0;
+    background-color: var(--bg-main);
+    color: var(--ink-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-  
+
   #root {
     width: 100%;
-    height: 100%;
+    min-height: 100vh;
     position: relative;
-    overflow-x: hidden;
-    overflow-y: auto;
-    background-color: #f8fafc;
-    /* Hide scrollbar for a cleaner mobile app look */
-    scrollbar-width: none; 
-    -ms-overflow-style: none;
-  }
-
-  #root::-webkit-scrollbar { 
-    display: none; 
-  }
-
-  /* Desktop viewport (iPhone Pro Max simulation) */
-  @media (min-width: 480px) {
-    #root {
-      max-width: 430px;
-      max-height: 932px;
-      height: 90vh;
-      border-radius: 40px;
-      border: 8px solid #1e293b;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(255,255,255,0.1);
-      overflow: hidden;
-      /* Mirrors the height/max-height pair above so children sizing to --app-h fit exactly. */
-      --app-h: min(90vh, 932px);
-      /* Makes #root the containing block for `position: fixed` descendants, so every
-         overlay in the app — settings sheet, comments drawer, toasts, auth modal — resolves
-         against the simulated phone instead of the browser viewport. Without this they span
-         the full window on desktop and their backdrop-blur dims the whole page.
-         Paint containment does this per spec and, unlike a `transform` hack, does not
-         resample text or break the overlays' own backdrop-filter. */
-      contain: layout paint;
-    }
   }
 }
 
-:root[data-theme='dark'] body {
-  background-color: #020617;
-  color: #f8fafc;
+/* Portal Surface Primitives (1:1 Juice System) */
+.rava-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
-:root[data-theme='dark'] #root {
-  background-color: #000000;
+.rava-btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-btn);
+  background: var(--ink-primary);
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 500;
+  box-shadow: var(--shadow-ai);
+  transition: background 150ms ease, transform 100ms ease, opacity 150ms ease;
 }
 
-:root[data-theme='light'] body {
-  background-color: #f1f5f9;
-  color: #111827;
+.rava-btn-dark:hover:not(:disabled) {
+  background: #2b2b2b;
 }
 
-:root[data-theme='light'] #root {
-  background-color: #f8fafc;
+.rava-btn-dark:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
-@layer components {
-  .rb-aurora {
-    @apply bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-pink-100 via-blue-50 to-indigo-100;
-  }
+.rava-btn-dark:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
-  .rb-page {
-    @apply relative min-h-[var(--app-h)] pb-24;
-  }
+.rava-btn-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-btn);
+  background: var(--bg-main);
+  border: 1px solid var(--border-card);
+  color: var(--ink-primary);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  transition: background 150ms ease, border-color 150ms ease, transform 100ms ease;
+}
 
-  /* Glassy Card */
-  .rb-card {
-    @apply rounded-[32px] bg-white/60 backdrop-blur-2xl border border-white/80 shadow-[0_8px_32px_rgba(131,149,193,0.15)];
-  }
+.rava-btn-light:hover:not(:disabled) {
+  background: #f2f2f2;
+  border-color: #dcdcdc;
+}
 
-  /* Glassy Top/Bottom Navigation Surfaces */
-  .rb-surface {
-    @apply bg-white/70 backdrop-blur-xl border border-white/60;
-  }
-  .rb-surface-strong {
-    @apply bg-white/85 backdrop-blur-2xl border border-white/80 shadow-[0_4px_24px_rgba(131,149,193,0.15)];
-  }
+.rava-btn-light:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
-  .rb-title {
-    @apply text-[2rem] font-bold leading-tight tracking-tight text-slate-800;
-  }
+.rava-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  background: var(--bg-main);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-search);
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--ink-primary);
+  transition: border-color 150ms ease, background 150ms ease;
+}
 
-  .rb-subtitle {
-    @apply mt-2 text-base text-slate-500 leading-relaxed;
-  }
+.rava-input::placeholder {
+  color: var(--ink-caption);
+}
 
-  .rb-chip {
-    @apply inline-flex items-center justify-center rounded-full border border-[rgba(127,156,224,0.3)] bg-white/50 backdrop-blur-md px-4 py-2 text-sm font-medium text-slate-600 shadow-sm transition-all hover:bg-white/80;
-  }
+.rava-input:focus {
+  background: var(--bg-card);
+  border-color: var(--ink-active);
+  outline: none;
+}
 
-  .rb-chip-active {
-    @apply border-transparent bg-gradient-to-r from-[#8fb7ff] to-[#718ce8] text-white shadow-md shadow-blue-500/20 hover:from-[#7daaff] hover:to-[#5e7ade];
+.rava-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg-main);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-search);
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--ink-primary);
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.rava-textarea::placeholder {
+  color: var(--ink-caption);
+}
+
+.rava-textarea:focus {
+  background: var(--bg-card);
+  border-color: var(--ink-active);
+  outline: none;
+}
+
+.rava-status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--ink-primary);
+  background: var(--bg-main);
+  border: 1px solid var(--border-card);
+  text-transform: capitalize;
+}
+
+.rava-status-chip.is-emerald {
+  color: var(--accent-emerald);
+  background: var(--accent-emerald-bg);
+  border-color: transparent;
+}
+
+.rava-status-chip.is-coral {
+  color: var(--accent-coral);
+  background: var(--accent-dispute-bg);
+  border-color: transparent;
+}
+
+.rava-inbox-wrap {
+  padding: 24px 20px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 0% 50%, rgba(139, 92, 246, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 100% 50%, rgba(236, 72, 144, 0.08) 0%, transparent 45%),
+    var(--bg-main);
+  border: 1px solid var(--border-card);
+}
+
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-@keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.animate-fade-in-up {
-  animation: fade-in-up 0.2s ease-out forwards;
+.rava-reveal {
+  animation: revealUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Base Form Elements */
-input, select, textarea {
-  @apply rounded-[22px] border border-white/80 bg-white/50 backdrop-blur-md px-5 py-4 text-[16px] text-slate-800 shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)] transition-all placeholder:text-slate-400 focus:border-[#8fb7ff] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8fb7ff]/30;
+@media (prefers-reduced-motion: reduce) {
+  .rava-reveal {
+    animation: none;
+  }
 }
