@@ -622,6 +622,8 @@ reelsRouter.post('/:id/click', clickRateLimit, async (req: Request, res: Respons
     const reelRef = db().collection('reels').doc(reelId);
     const reelDoc = await reelRef.get();
     if (!reelDoc.exists) return res.status(404).json({ message: 'Reel not found' });
+    const reelData = reelDoc.data();
+    if (!reelData) return res.status(404).json({ message: 'Reel data missing' });
 
     let userId: string | null = null;
     const authHeader = req.headers.authorization;
@@ -633,7 +635,7 @@ reelsRouter.post('/:id/click', clickRateLimit, async (req: Request, res: Respons
 
     await db().collection('reelClicks').add({
       reelId,
-      creatorId: reelDoc.data()!.creatorId,
+      creatorId: reelData.creatorId,
       userId,
       createdAt: new Date().toISOString(),
     });

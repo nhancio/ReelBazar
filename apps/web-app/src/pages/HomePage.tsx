@@ -392,12 +392,16 @@ export default function HomePage() {
   const trackView = useCallback((reelId: string) => {
     if (viewedReelsRef.current.has(reelId)) return;
     viewedReelsRef.current.add(reelId);
-    updateDoc(doc(db, 'reels', reelId), { viewsCount: increment(1) }).catch(() => {});
+    updateDoc(doc(db, 'reels', reelId), { viewsCount: increment(1) }).catch((err) => {
+      console.error('Failed to track view:', err);
+    });
     setReels(prev => prev.map(r => r.id === reelId ? { ...r, viewsCount: (r.viewsCount || 0) + 1 } : r));
   }, []);
 
   const trackProductClick = useCallback((reelId: string) => {
-    updateDoc(doc(db, 'reels', reelId), { clicksCount: increment(1) }).catch(() => {});
+    updateDoc(doc(db, 'reels', reelId), { clicksCount: increment(1) }).catch((err) => {
+      console.error('Failed to track click:', err);
+    });
     setReels(prev => prev.map(r => r.id === reelId ? { ...r, clicksCount: (r.clicksCount || 0) + 1 } : r));
   }, []);
 
