@@ -30,6 +30,30 @@ const TRANSITIONS: Transition[] = [
   { from: 'approved', to: 'paid', actor: 'brand' },
 ];
 
+export const PLATFORM_COMMISSION_RATE = 0.1;
+
+export interface CommissionSplit {
+  grossAmountInr: number;
+  platformFeeInr: number;
+  creatorNetInr: number;
+  commissionRate: number;
+}
+
+export function computeCommissionSplit(
+  grossAmountInr: number,
+  rate = PLATFORM_COMMISSION_RATE,
+): CommissionSplit {
+  const gross = Math.max(0, Math.round(grossAmountInr));
+  const platformFeeInr = Math.round(gross * rate);
+  const creatorNetInr = Math.max(0, gross - platformFeeInr);
+  return {
+    grossAmountInr: gross,
+    platformFeeInr,
+    creatorNetInr,
+    commissionRate: rate,
+  };
+}
+
 export function canTransition(stage: DealStage, next: DealStage, actor: Actor): boolean {
   return TRANSITIONS.some((t) => t.from === stage && t.to === next && t.actor === actor);
 }
@@ -44,6 +68,7 @@ export async function syncLedgerForDealStage(
   if (next !== 'submitted' && next !== 'approved' && next !== 'paid') return;
 
   const targetState = next === 'submitted' ? 'pending' : next === 'approved' ? 'available' : 'paid';
+  const split = computeCommissionSplit(amountInr);
   const existing = await db().collection('ledger').where('dealId', '==', dealId).limit(1).get();
   const now = new Date().toISOString();
 
@@ -52,7 +77,10 @@ export async function syncLedgerForDealStage(
       uid,
       dealId,
       type: 'earning',
-      amountInr,
+      amountInr: split.creatorNetInr,
+      grossAmountInr: split.grossAmountInr,
+      platformFeeInr: split.platformFeeInr,
+      commissionRate: split.commissionRate,
       state: targetState,
       createdAt: now,
     });
@@ -60,5 +88,12 @@ export async function syncLedgerForDealStage(
   }
 
   if (next === 'submitted') return;
-  await existing.docs[0].ref.update({ state: targetState, amountInr, updatedAt: now });
+  await existing.docs[0].ref.update({
+    state: targetState,
+    amountInr: split.creatorNetInr,
+    grossAmountInr: split.grossAmountInr,
+    platformFeeInr: split.platformFeeInr,
+    commissionRate: split.commissionRate,
+    updatedAt: now,
+  });
 }

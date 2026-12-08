@@ -125,6 +125,7 @@ export default function PortalShell({
     { id: 'campaigns', label: 'Campaigns', to: '/brand', icon: Icons.campaigns },
     { id: 'creators', label: 'Creator Discovery', to: '/matches/influencers', icon: Icons.creators },
     { id: 'deals', label: 'Deals & Approvals', to: '/brand', icon: Icons.deals },
+    { id: 'mcp', label: 'Agent / MCP API', to: '/brand', icon: Icons.accounts },
     { id: 'performance', label: 'Analytics & ROI', to: '/brand/performance', icon: Icons.analytics },
   ];
 

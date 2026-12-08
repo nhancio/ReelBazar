@@ -10,6 +10,12 @@ export interface CampaignInput {
   platforms: SocialPlatform[];
   startDate: string | null;
   endDate: string | null;
+  targetCreators: number | null;
+  maxRatePerReelInr: number | null;
+  minFollowers: number | null;
+  maxFollowers: number | null;
+  hashtag: string | null;
+  autoMatch: boolean;
 }
 
 const TYPES: CampaignType[] = ['activation', 'product_launch'];
@@ -37,7 +43,26 @@ export function validateCampaignInput(
   const brief = typeof b.brief === 'string' ? b.brief.trim() : '';
   if (!brief || brief.length > 2000) errors.push('brief must be 1-2000 characters');
 
-  const budgetInr = typeof b.budgetInr === 'number' ? b.budgetInr : Number(b.budgetInr);
+  const optPosInt = (v: unknown): number | null => {
+    if (v === undefined || v === null || v === '') return null;
+    const n = Number(v);
+    return Number.isInteger(n) && n > 0 ? n : null;
+  };
+  const targetCreators = optPosInt(b.targetCreators);
+  const maxRatePerReelInr = optPosInt(b.maxRatePerReelInr);
+  const minFollowers = optPosInt(b.minFollowers);
+  const maxFollowers = optPosInt(b.maxFollowers);
+  if (minFollowers && maxFollowers && minFollowers > maxFollowers) {
+    errors.push('minFollowers cannot exceed maxFollowers');
+  }
+
+  const rawBudget =
+    b.budgetInr !== undefined && b.budgetInr !== null && b.budgetInr !== ''
+      ? Number(b.budgetInr)
+      : targetCreators && maxRatePerReelInr
+        ? targetCreators * maxRatePerReelInr
+        : NaN;
+  const budgetInr = Math.round(rawBudget);
   if (!Number.isInteger(budgetInr) || budgetInr <= 0) errors.push('budgetInr must be a positive integer');
 
   const type = b.type as CampaignType;
@@ -67,8 +92,36 @@ export function validateCampaignInput(
       platforms,
       startDate: date(b.startDate),
       endDate: date(b.endDate),
+      targetCreators,
+      maxRatePerReelInr,
+      minFollowers,
+      maxFollowers,
+      hashtag: typeof b.hashtag === 'string' && b.hashtag.trim() ? b.hashtag.trim().slice(0, 60) : null,
+      autoMatch: b.autoMatch !== false,
     },
   };
+}
+
+/** Checks whether a creator matches programmatic follower range & reel rate cap. */
+export function isCreatorEligibleForCampaign(
+  campaign: {
+    minFollowers?: number | null;
+    maxFollowers?: number | null;
+    maxRatePerReelInr?: number | null;
+  },
+  creator: { followers: number; perReelInr?: number | null },
+): boolean {
+  if (campaign.minFollowers && creator.followers < campaign.minFollowers) return false;
+  if (campaign.maxFollowers && creator.followers > campaign.maxFollowers) return false;
+  if (
+    campaign.maxRatePerReelInr &&
+    creator.perReelInr !== undefined &&
+    creator.perReelInr !== null &&
+    creator.perReelInr > campaign.maxRatePerReelInr
+  ) {
+    return false;
+  }
+  return true;
 }
 
 /** 0-100 fit between a campaign and a creator profile. */

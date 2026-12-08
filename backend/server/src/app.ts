@@ -26,6 +26,7 @@ import { socialRouter } from './routes/social';
 import { conductorRouter } from './routes/conductor';
 import { whatsappRouter } from './routes/whatsapp';
 import { linkedinRouter } from './routes/linkedin';
+import { mcpRouter } from './routes/mcp';
 import { isProductionRuntime } from './orderLogic';
 
 initFirebaseAdmin();
@@ -242,6 +243,7 @@ apiRouter.use('/social', socialRouter);
 apiRouter.use('/conductor', conductorRouter);
 apiRouter.use('/whatsapp', whatsappRouter);
 apiRouter.use('/linkedin', linkedinRouter);
+apiRouter.use('/mcp', mcpRouter);
 
 apiRouter.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

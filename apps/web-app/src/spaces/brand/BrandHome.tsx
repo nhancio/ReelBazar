@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { brandsApi, campaignsApi, creatorsApi, dealsApi } from '@reelbazaar/api';
+import { auth } from '../../firebase';
 import PortalShell from '../../components/PortalShell';
 import ApprovalInbox from '../../components/ApprovalInbox';
 import type { Brand, Campaign, Deal, SocialPlatform } from '@reelbazaar/config';
@@ -55,6 +56,11 @@ export default function BrandHome() {
   const [creating, setCreating] = useState(false);
   const [matches, setMatches] = useState<Record<string, CreatorMatch[]>>({});
   const [matchBusy, setMatchBusy] = useState<string | null>(null);
+  const [apiKeys, setApiKeys] = useState<Array<{ id: string; label: string; prefix: string; createdAt: string; lastUsedAt: string | null }>>([]);
+  const [newKeyLabel, setNewKeyLabel] = useState('Claude / Codex Agent');
+  const [createdKey, setCreatedKey] = useState<string | null>(null);
+  const [keyBusy, setKeyBusy] = useState(false);
+  const [copiedMcp, setCopiedMcp] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -76,9 +82,60 @@ export default function BrandHome() {
     }
   }, []);
 
+  const loadKeys = useCallback(async () => {
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) return;
+      const res = await fetch('/api/mcp/keys', { headers: { Authorization: `Bearer ${token}` } });
+      if (res.ok) {
+        const d = (await res.json()) as { keys: typeof apiKeys };
+        setApiKeys(d.keys || []);
+      }
+    } catch {
+      // Optional
+    }
+  }, []);
+
   useEffect(() => {
     void load();
-  }, [load]);
+    void loadKeys();
+  }, [load, loadKeys]);
+
+  async function generateKey() {
+    setKeyBusy(true);
+    setError(null);
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) throw new Error('Sign in required');
+      const res = await fetch('/api/mcp/keys', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ label: newKeyLabel }),
+      });
+      const d = (await res.json()) as { apiKey?: string; message?: string };
+      if (!res.ok) throw new Error(d.message || 'Could not create API key');
+      setCreatedKey(d.apiKey || null);
+      await loadKeys();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not create API key');
+    } finally {
+      setKeyBusy(false);
+    }
+  }
+
+  async function revokeKey(id: string) {
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) return;
+      await fetch(`/api/mcp/keys/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      await loadKeys();
+    } catch {
+      // ignore
+    }
+  }
 
   async function createBrand() {
     if (!brandForm.name.trim()) return;
@@ -206,6 +263,7 @@ export default function BrandHome() {
               {section === 'overview' && (brand?.name || 'Brand Workspace')}
               {section === 'campaigns' && 'Campaigns'}
               {section === 'deals' && 'Creator Deals & Approvals'}
+              {section === 'mcp' && 'Agent / MCP Connector'}
             </h1>
             <p className="mt-1.5 text-[13.5px] text-[#666666]">
               {live.length} live {live.length === 1 ? 'campaign' : 'campaigns'} · {pendingReview.length} deliverables awaiting review · {deals.length} total creator deals
@@ -647,6 +705,125 @@ export default function BrandHome() {
                 ) : null}
               </article>
             ))}
+          </section>
+        )}
+
+        {/* Agent / MCP Connector View */}
+        {section === 'mcp' && (
+          <section className="grid gap-5 lg:grid-cols-12">
+            <article className="rava-card p-6 lg:col-span-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-[15px] font-semibold text-[#171717]">Brand MCP API Keys</h2>
+                  <p className="mt-1 text-[12.5px] text-[#666666]">
+                    Connect Claude, Codex, Cursor, or your own apps to launch campaigns, auto-match creators, sync Meta reel insights, and release payouts (10% platform fee).
+                  </p>
+                </div>
+                <span className="rava-status-chip is-emerald">MCP v1.0</span>
+              </div>
+
+              <div className="mt-5 flex gap-2">
+                <input
+                  value={newKeyLabel}
+                  onChange={(e) => setNewKeyLabel(e.target.value)}
+                  placeholder="Key label (e.g. Claude Desktop)"
+                  className="rava-input !bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => void generateKey()}
+                  disabled={keyBusy || (loaded && !brand)}
+                  className="rava-btn-dark shrink-0 !h-[36px]"
+                >
+                  {keyBusy ? 'Creating…' : 'Generate Key'}
+                </button>
+              </div>
+
+              {createdKey && (
+                <div className="mt-4 rounded-[10px] border border-[#17ba85]/35 bg-[#17ba85]/5 p-4">
+                  <p className="text-[12px] font-semibold text-[#171717]">
+                    Copy your key now — it won&apos;t be shown again:
+                  </p>
+                  <code className="mt-2 block break-all rounded-[6px] bg-[#111111] px-3 py-2 text-[12px] text-[#17ba85]">
+                    {createdKey}
+                  </code>
+                </div>
+              )}
+
+              <div className="mt-5 divide-y divide-[#eeeeee] rounded-[10px] border border-[#eeeeee]">
+                {apiKeys.length === 0 ? (
+                  <p className="p-4 text-[12.5px] text-[#888888]">No active API keys yet.</p>
+                ) : (
+                  apiKeys.map((k) => (
+                    <div key={k.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                      <div>
+                        <p className="text-[13px] font-medium text-[#171717]">{k.label}</p>
+                        <p className="text-[11.5px] text-[#888888]">
+                          <code>{k.prefix}…</code> · Created {new Date(k.createdAt).toLocaleDateString('en-IN')}
+                        </p>
+                      </div>
+                      <button type="button" onClick={() => void revokeKey(k.id)} className="rava-btn-light !h-7">
+                        Revoke
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </article>
+
+            <article className="rounded-[12px] border border-[#242424] bg-[#111111] p-6 text-white lg:col-span-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-[15px] font-semibold text-white">Connect to Claude / Codex / Cursor</h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const snippet = JSON.stringify(
+                      {
+                        mcpServers: {
+                          rava: {
+                            url: 'https://app.rava.one/api/mcp',
+                            headers: { Authorization: `Bearer ${createdKey || 'rava_sk_YOUR_KEY'}` },
+                          },
+                        },
+                      },
+                      null,
+                      2,
+                    );
+                    void navigator.clipboard.writeText(snippet).then(() => {
+                      setCopiedMcp(true);
+                      setTimeout(() => setCopiedMcp(false), 2000);
+                    });
+                  }}
+                  className="rounded-[6px] bg-[#17ba85] px-3 py-1.5 text-[12px] font-medium text-white hover:bg-[#14a374]"
+                >
+                  {copiedMcp ? 'Copied ✓' : 'Copy MCP Config'}
+                </button>
+              </div>
+
+              <pre className="mt-4 overflow-x-auto rounded-[10px] border border-[#242424] bg-[#181818] p-4 text-[12px] leading-[18px] text-[#d4d4d4]">
+{JSON.stringify(
+  {
+    mcpServers: {
+      rava: {
+        url: 'https://app.rava.one/api/mcp',
+        headers: { Authorization: `Bearer ${createdKey || 'rava_sk_YOUR_KEY'}` },
+      },
+    },
+  },
+  null,
+  2,
+)}
+              </pre>
+
+              <div className="mt-5 space-y-2 text-[12px] text-[#aaaaaa]">
+                <p className="font-semibold text-white">Exposed MCP Tools (6):</p>
+                <p><code className="text-[#17ba85]">rava_create_campaign</code> — Launch campaign, auto-match eligible creators &amp; open remaining slots publicly</p>
+                <p><code className="text-[#17ba85]">rava_sync_campaign_reels</code> — Pull live Meta Graph API reel views, reach, likes &amp; comments</p>
+                <p><code className="text-[#17ba85]">rava_get_campaign_performance</code> — Inspect per-creator metrics across all campaign reels</p>
+                <p><code className="text-[#17ba85]">rava_send_creator_feedback</code> — Send feedback, approve deliverables, or request revisions</p>
+                <p><code className="text-[#17ba85]">rava_release_payout</code> — Release creator payout (90% net creator / 10% Rava commission)</p>
+              </div>
+            </article>
           </section>
         )}
 
