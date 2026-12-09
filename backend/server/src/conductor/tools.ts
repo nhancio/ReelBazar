@@ -8,7 +8,7 @@ import { validateComplianceInput } from '../services/compliance';
 import type { DealStage } from '@reelbazaar/config';
 import type { LlmTool } from './llm';
 
-export type ToolContext = { uid: string; role: 'influencer' | 'brand'; channel: 'web' | 'whatsapp' | 'linkedin' };
+export type ToolContext = { uid: string; role: 'influencer' | 'brand'; channel: 'web' | 'whatsapp' | 'linkedin' | 'instagram' };
 
 export interface ToolDef {
   name: string;

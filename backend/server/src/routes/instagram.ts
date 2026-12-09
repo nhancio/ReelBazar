@@ -3,6 +3,13 @@ import { createRateLimit } from '../middleware/rateLimit';
 import { aggregateMedia, computeValuation } from '../instagramValuation';
 import { fetchPublicProfile } from '../instagramPublicProfile';
 import { recordMyAccCard, recordMyAccEvent, requestMeta, type MediaSampleItem } from '../myaccStore';
+import { authMiddleware, requireRegistered } from '../middleware/auth';
+import {
+  createIntroRequest,
+  instagramVerify,
+  instagramWebhook,
+  respondToIntroRequest,
+} from '../instagram/webhook';
 
 /**
  * Rava /myvalue — Instagram valuation.
@@ -268,4 +275,41 @@ instagramRouter.post('/event', lookupLimit, async (req, res) => {
   if (!type) return res.status(400).json({ error: 'Unknown event.' });
   await recordMyAccEvent({ type, username, request: requestMeta(req) });
   res.status(204).end();
+});
+
+// ---- Boardy-style Instagram Conductor Webhook & Double-Opt-In Intros ----
+instagramRouter.get('/webhook', instagramVerify);
+instagramRouter.post('/webhook', instagramWebhook);
+
+instagramRouter.post('/intros', authMiddleware, requireRegistered, async (req, res) => {
+  try {
+    const uid = req.user!.id;
+    const { brandId, creatorUid, campaignId, amountInr, note, initiator } = req.body ?? {};
+    if (!brandId || !creatorUid || !campaignId) {
+      return res.status(400).json({ message: 'brandId, creatorUid, and campaignId are required' });
+    }
+    const intro = await createIntroRequest({
+      brandUid: initiator === 'creator' ? String(req.body.brandUid || '') : uid,
+      brandId: String(brandId),
+      creatorUid: String(creatorUid),
+      campaignId: String(campaignId),
+      amountInr: Number(amountInr || 0),
+      note: String(note || ''),
+      initiator: initiator === 'creator' ? 'creator' : 'brand',
+    });
+    res.status(201).json({ intro });
+  } catch (e) {
+    res.status(500).json({ message: e instanceof Error ? e.message : 'Failed to create intro request' });
+  }
+});
+
+instagramRouter.post('/intros/:id/respond', authMiddleware, requireRegistered, async (req, res) => {
+  try {
+    const actor = req.body?.actor === 'brand' ? 'brand' : 'creator';
+    const accept = Boolean(req.body?.accept);
+    const intro = await respondToIntroRequest(req.params.id, actor, accept);
+    res.json({ intro });
+  } catch (e) {
+    res.status(400).json({ message: e instanceof Error ? e.message : 'Could not update intro request' });
+  }
 });

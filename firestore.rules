@@ -274,6 +274,16 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Boardy-style Instagram webhook events & double-opt-in intro requests — backend only.
+    match /instagramEvents/{eventId} {
+      allow read, write: if false;
+    }
+
+    match /introRequests/{introId} {
+      allow read: if signedIn() && (resource.data.brandUid == request.auth.uid || resource.data.creatorUid == request.auth.uid);
+      allow write: if false;
+    }
+
     // Deny everything not matched above.
     match /{document=**} {
       allow read, write: if false;

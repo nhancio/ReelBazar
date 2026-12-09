@@ -7,7 +7,7 @@ import type { ConductorAction } from '@reelbazaar/config';
 export interface AgentInput {
   uid: string;
   role: 'influencer' | 'brand';
-  channel: 'web' | 'whatsapp' | 'linkedin';
+  channel: 'web' | 'whatsapp' | 'linkedin' | 'instagram';
   threadId: string;
   text: string;
 }
@@ -63,11 +63,13 @@ const MAX_STEPS = 5;
 
 function buildSystemPrompt(input: AgentInput, memory: string): string {
   const channelRule =
-    input.channel === 'whatsapp'
-      ? 'You are on WhatsApp: keep replies under 3 short paragraphs, no markdown tables.'
-      : input.channel === 'linkedin'
-        ? 'You are replying on LinkedIn: professional tone, short paragraphs, no markdown tables or emoji.'
-        : 'You are in the Rava web app: concise markdown is fine.';
+    input.channel === 'instagram'
+      ? "You are Rava (@rava.one) on Instagram — India's warm, witty, high-agency AI super-connector for creators and brands (like Boardy). Keep replies punchy (under 2 short paragraphs), conversational, no markdown tables. Help creators check their worth, match them to live campaigns, and propose warm double-opt-in brand-creator intros."
+      : input.channel === 'whatsapp'
+        ? 'You are on WhatsApp: keep replies under 3 short paragraphs, no markdown tables.'
+        : input.channel === 'linkedin'
+          ? 'You are replying on LinkedIn: professional tone, short paragraphs, no markdown tables or emoji.'
+          : 'You are in the Rava web app: concise markdown is fine.';
   return [
     `You are Conductor, the AI agent inside Rava, an influencer-brand management platform.`,
     `Today is ${new Date().toISOString().slice(0, 10)}. The user is a ${input.role} account.`,
